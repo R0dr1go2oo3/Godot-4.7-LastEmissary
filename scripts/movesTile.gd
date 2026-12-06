@@ -3,6 +3,7 @@ extends TileMapLayer
 var visible_moves: Array[Vector2i] = []
 
 
+# Borra el resaltado anterior de selección y movimientos.
 func clear_moves():
 
 	for cell in visible_moves:
@@ -11,6 +12,7 @@ func clear_moves():
 	visible_moves.clear()
 
 
+# Resalta la casilla seleccionada y todos sus destinos legales.
 func show_moves(
 	selected_cell: Vector2i,
 	cells: Array[Vector2i]

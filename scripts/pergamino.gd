@@ -11,6 +11,7 @@ func setup(board_state: BoardState):
 	board = board_state
 
 
+# Coloca y muestra el pergamino en la celda recibida.
 func spawn(cell: Vector2i):
 
 	current_cell = cell
@@ -18,6 +19,7 @@ func spawn(cell: Vector2i):
 	visible = true
 
 
+# Oculta el objeto después de que alguien lo recoja.
 func collect():
 
 	visible = false

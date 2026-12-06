@@ -27,6 +27,7 @@ extends Node2D
 @onready var scroll: Scroll = $items/pergamino
 
 
+# Conecta tablero, unidades, gestores y escenas al iniciar la partida.
 func _ready():
 
 	var characters: Array[Character] = [
@@ -54,6 +55,7 @@ func _ready():
 	)
 
 
+# Convierte los clics del ratón en selección, movimiento o acción.
 func _unhandled_input(event):
 
 	if !(event is InputEventMouseButton):

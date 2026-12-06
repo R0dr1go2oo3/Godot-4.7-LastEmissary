@@ -59,6 +59,7 @@ func animate_to_position():
 	)
 
 
+# Rechaza destinos fuera del tablero, bloqueados u ocupados.
 func can_move(cell: Vector2i) -> bool:
 
 	if !alive:
@@ -126,6 +127,7 @@ func get_attack_cells_from(
 # OBJETIVOS
 # =====================================
 
+# Excluye objetivos muertos y al Ninja mientras permanece oculto.
 func is_valid_target(character: Character) -> bool:
 
 	if character == null:
@@ -158,6 +160,7 @@ func has_target() -> bool:
 	return false
 
 
+# Ataca al primer personaje válido en el alcance.
 func attack():
 
 	if !alive:
@@ -175,6 +178,7 @@ func attack():
 		return
 
 
+# Variante para torretas: ataca a cada personaje válido alcanzado.
 func attack_all_targets():
 
 	if !alive:
@@ -191,6 +195,7 @@ func attack_all_targets():
 		character.take_damage(1)
 
 
+# Calcula rayos de ataque que se detienen ante obstáculos o unidades.
 func get_ray_attack_cells_from(
 	cell: Vector2i,
 	directions: Array[Vector2i],
@@ -222,6 +227,7 @@ func get_ray_attack_cells_from(
 	return cells
 
 
+# Prefiere movimientos fuera del alcance inmediato de los aliados.
 func move_random():
 
 	var moves := get_possible_moves()
@@ -244,6 +250,7 @@ func move_random():
 	move_to(moves[0])
 
 
+# Busca una casilla desde la que pueda atacar en el mismo turno.
 func move_for_attack() -> bool:
 
 	for move in get_possible_moves():
@@ -262,6 +269,7 @@ func move_for_attack() -> bool:
 	return false
 
 
+# IA común: ataca, busca alcance y, si no puede, se mueve con cautela.
 func take_turn():
 
 	if !alive:

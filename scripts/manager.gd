@@ -25,6 +25,7 @@ var game_over := false
 @onready var hud: HUD = $"../HUD"
 
 
+# Configura los sistemas del juego y comienza la partida.
 func setup(
 	board_state: BoardState,
 	ground_tile: TileMapLayer,
@@ -113,6 +114,7 @@ func setup(
 		update_hud()
 
 
+# Refresca turno, acciones, habilidades y estado de los aliados.
 func update_hud():
 
 	hud.set_turn(turn_manager.turn)
@@ -218,6 +220,7 @@ func find_robot() -> Robot:
 	return null
 
 
+# Selecciona una unidad o intenta mover la unidad seleccionada.
 func handle_click(cell: Vector2i):
 
 	if game_over:
@@ -252,6 +255,7 @@ func handle_click(cell: Vector2i):
 	move_selected(cell)
 
 
+# Recoge o transmite el mensaje y registra la acción consumida.
 func handle_right_click():
 
 	if game_over:
@@ -273,6 +277,7 @@ func handle_right_click():
 	update_hud()
 
 
+# Activa la habilidad de la unidad seleccionada al pulsar Q.
 func _unhandled_input(event: InputEvent):
 
 	if game_over:
@@ -433,6 +438,7 @@ func deselect():
 	moves_tile.clear_moves()
 
 
+# Mueve la unidad y resuelve ataques, pergamino, victoria y acción.
 func move_selected(cell: Vector2i):
 
 	# Si ya no puede actuar, solo puede usar habilidad.
@@ -530,6 +536,7 @@ func move_selected(cell: Vector2i):
 	update_hud()
 
 
+# Gana cualquier portador que alcance la columna x=24.
 func check_victory(character: Character):
 
 	if !character.is_carrier():
@@ -547,6 +554,7 @@ func check_victory(character: Character):
 	log_manager.disable()
 
 
+# Comprueba si queda vivo algún aliado que lleve el mensaje.
 func has_living_carrier() -> bool:
 
 	for character in characters:
@@ -580,6 +588,7 @@ func _on_character_died(character: Character):
 	check_defeat()
 
 
+# Termina la partida si no quedan aliados o portadores vivos.
 func check_defeat():
 
 	# Derrota si todos los personajes han muerto.
@@ -614,6 +623,7 @@ func check_defeat():
 		log_manager.disable()
 
 
+# Ejecuta enemigos, colapso del tablero y avance de turno.
 func _on_end_turn_pressed():
 
 	if game_over:
@@ -633,6 +643,7 @@ func _on_end_turn_pressed():
 	update_hud()
 
 
+# Recarga la escena para empezar otra partida.
 func _on_reiniciar_pressed() -> void:
 
 	get_tree().reload_current_scene()

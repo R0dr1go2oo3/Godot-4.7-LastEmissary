@@ -31,6 +31,7 @@ func setup_board(board_state: BoardState):
 	board = board_state
 
 
+# Coloca al personaje y reinicia su estado para una partida nueva.
 func spawn(cell: Vector2i):
 
 	current_cell = cell
@@ -75,6 +76,7 @@ func animate_to_position():
 	)
 
 
+# Valida el destino, actualiza la celda y anima el desplazamiento.
 func move_to(cell: Vector2i) -> bool:
 
 	if !alive:
@@ -125,6 +127,7 @@ func get_possible_moves_from(
 	return []
 
 
+# Comparte el movimiento de uno o dos pasos de Ninja y Paladín.
 func get_leap_moves_from(
 	cell: Vector2i,
 	directions: Array[Vector2i],
@@ -176,6 +179,7 @@ func get_leap_moves_from(
 # VIDA
 # =====================================
 
+# Aplica daño; la protección bloquea un único golpe.
 func take_damage(amount: int):
 
 	if !alive:
@@ -205,6 +209,7 @@ func take_damage(amount: int):
 		die()
 
 
+# Marca la muerte, libera la casilla y suelta el mensaje.
 func die():
 
 	if !alive:
@@ -237,6 +242,7 @@ func is_carrier() -> bool:
 	return has_message
 
 
+# Recoge el mensaje si este personaje puede transportarlo.
 func pick_message() -> bool:
 
 	if !can_carry_message:
@@ -260,6 +266,7 @@ func drop_message() -> bool:
 	return true
 
 
+# Confirma que el personaje tiene un mensaje que transmitir.
 func show_message() -> bool:
 
 	if !has_message:

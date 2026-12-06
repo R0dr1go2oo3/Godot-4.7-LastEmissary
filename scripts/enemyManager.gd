@@ -52,6 +52,7 @@ func setup(
 # GENERACIÓN
 # =====================================
 
+# Genera las torretas, los guerreros y los jefes de la partida.
 func generate_enemies():
 
 	clear_enemies()
@@ -154,6 +155,7 @@ func spawn_boss(cell: Vector2i) -> Enemy:
 	)
 
 
+# Instancia un enemigo, lo registra y lo coloca en el tablero.
 func spawn_enemy(
 	scene: PackedScene,
 	cell: Vector2i
@@ -177,6 +179,7 @@ func spawn_enemy(
 # TURNO
 # =====================================
 
+# Ejecuta una vez el turno de cada enemigo que siga activo.
 func enemy_turn():
 
 	board.add_log("Comienza el turno enemigo.")
@@ -217,6 +220,7 @@ func has_enemy(cell: Vector2i) -> bool:
 # GESTIÓN
 # =====================================
 
+# Quita al enemigo del registro y libera su nodo.
 func remove_enemy(enemy: Enemy):
 
 	if enemy == null:

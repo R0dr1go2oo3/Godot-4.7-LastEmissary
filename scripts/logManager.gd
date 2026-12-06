@@ -19,6 +19,7 @@ func setup(hud_node: HUD):
 	enabled = true
 
 
+# Guarda el evento, limita el historial y refresca el HUD.
 func log(text: String):
 
 	if !enabled:
@@ -40,6 +41,7 @@ func disable():
 	enabled = false
 
 
+# Vuelve a pintar en el HUD las líneas conservadas.
 func update_hud():
 
 	if hud == null:

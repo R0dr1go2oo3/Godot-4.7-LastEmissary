@@ -37,6 +37,7 @@ func setup(
 	robot_cooldown = 1
 
 
+# Permite seleccionar aliados vivos con acción o habilidad lista.
 func can_select(piece: Character) -> bool:
 
 	if piece == null:
@@ -63,6 +64,7 @@ func can_select(piece: Character) -> bool:
 	return false
 
 
+# Comprueba el límite de acciones y la recarga del Robot.
 func can_act(piece: Character) -> bool:
 
 	if piece == null:
@@ -81,6 +83,7 @@ func can_act(piece: Character) -> bool:
 	return piece not in pieces_acted
 
 
+# Registra una acción consumida por un aliado vivo.
 func register_action(piece: Character):
 
 	if piece == null:
@@ -112,6 +115,7 @@ func remove_character(piece: Character):
 		robot = null
 
 
+# Cierra efectos, avanza recargas, colapsa el tablero y cambia turno.
 func end_turn():
 
 	# =====================================
@@ -196,6 +200,7 @@ func get_robot_actions() -> int:
 	return robot_actions
 
 
+# Devuelve el límite normal del Robot o el ampliado por Sobrecarga.
 func get_robot_max_actions() -> int:
 
 	if robot != null and robot.overload_active:

@@ -66,6 +66,7 @@ func add_log(text: String):
 		log_manager.log(text)
 
 
+# Reinicia el estado lógico y dibuja las 25 × 10 casillas de terreno.
 func create_board():
 
 	grid.clear()
@@ -119,6 +120,7 @@ func is_destroyed(cell: Vector2i) -> bool:
 	return grid[cell]["destroyed"]
 
 
+# Comprueba que la celda pueda recibir una unidad, enemigo u objeto.
 func is_cell_free(cell: Vector2i) -> bool:
 
 	if !is_inside_board(cell):
@@ -142,6 +144,7 @@ func is_cell_free(cell: Vector2i) -> bool:
 	return true
 
 
+# Elige al azar una celda libre dentro del rango horizontal indicado.
 func get_random_free_cell(
 	min_column: int,
 	max_column: int
@@ -170,6 +173,7 @@ func get_random_free_cell(
 	return candidates[0]
 
 
+# Devuelve las ocho celdas vecinas que están dentro del tablero.
 func get_adjacent_cells(cell: Vector2i) -> Array[Vector2i]:
 
 	var cells: Array[Vector2i] = []
@@ -352,6 +356,7 @@ func cleanup_destroyed_cells():
 			scroll.collect()
 
 
+# Destruye las siguientes columnas desde la izquierda y limpia sus contenidos.
 func destroy_next_columns(amount := 2):
 
 	# Limpia cualquier elemento que haya quedado
@@ -484,6 +489,7 @@ func clear_obstacles():
 	obstacle_tile.clear()
 
 
+# Coloca obstáculos al azar sin llenar por completo ninguna columna.
 func generate_obstacles():
 
 	var amount := 30
@@ -523,6 +529,7 @@ func column_full(column: int) -> bool:
 # UTILIDADES
 # =====================================
 
+# Busca una ruta hasta x=24 usando los movimientos propios del personaje.
 func can_reach_goal(character: Character) -> bool:
 
 	var visited: Dictionary = {}
@@ -557,6 +564,7 @@ func can_reach_goal(character: Character) -> bool:
 	return false
 
 
+# El pergamino aparece en x=9..14 (columnas 10..15 para el jugador).
 func get_random_scroll_cell() -> Vector2i:
 
 	return get_random_free_cell(

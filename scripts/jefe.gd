@@ -3,6 +3,7 @@ extends Enemy
 class_name Jefe
 
 
+# El jefe se mueve una casilla en cualquiera de las ocho direcciones.
 func get_possible_moves_from(
 	cell: Vector2i
 ) -> Array[Vector2i]:
@@ -27,6 +28,7 @@ func get_possible_moves_from(
 	return moves
 
 
+# Ataca a distancia hasta dos casillas en ocho direcciones.
 func get_attack_cells_from(
 	cell: Vector2i
 ) -> Array[Vector2i]:

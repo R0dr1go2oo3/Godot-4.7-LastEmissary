@@ -3,6 +3,7 @@ extends Enemy
 class_name GuerreroDiagonal
 
 
+# El guerrero avanza una casilla en diagonal si el destino está libre.
 func get_possible_moves_from(
 	cell: Vector2i
 ) -> Array[Vector2i]:
@@ -23,6 +24,7 @@ func get_possible_moves_from(
 	return moves
 
 
+# Puede atacar a un personaje en una diagonal adyacente.
 func get_attack_cells_from(
 	cell: Vector2i
 ) -> Array[Vector2i]:

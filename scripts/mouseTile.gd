@@ -9,6 +9,7 @@ var last_cell := Vector2i(99999, 99999)
 var painted_attack_cells: Array[Vector2i] = []
 
 
+# Sigue el puntero y resalta el alcance del enemigo señalado.
 func _process(_delta):
 
 	if ground_tile == null:

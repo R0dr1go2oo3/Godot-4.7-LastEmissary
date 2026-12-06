@@ -36,6 +36,7 @@ func setup(
 	enemy_manager = enemy_manager_node
 
 
+# Prepara tablero, unidades, enemigos y pergamino al iniciar.
 func start_game():
 
 	randomize()
@@ -64,6 +65,7 @@ func setup_characters():
 		character.setup_board(board)
 
 
+# Regenera obstáculos y apariciones hasta validar rutas para todos.
 func generate_valid_board():
 
 	while true:
@@ -92,6 +94,7 @@ func assign_spawn_cells():
 		)
 
 
+# Confirma que cada aliado pueda alcanzar la columna final.
 func board_is_valid() -> bool:
 
 	for character in characters:
@@ -114,6 +117,7 @@ func spawn_characters():
 		)
 
 
+# Coloca el pergamino en una celda libre del rango definido por el tablero.
 func spawn_scroll():
 
 	scroll.setup(board)

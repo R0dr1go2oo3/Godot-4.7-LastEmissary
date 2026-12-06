@@ -17,6 +17,7 @@ func can_use_protection() -> bool:
 	return alive and protection_ready
 
 
+# Protege al propio Paladín y a los aliados adyacentes de un golpe.
 func use_protection() -> bool:
 
 	if !can_use_protection():
@@ -66,6 +67,7 @@ func use_protection() -> bool:
 	return protected_someone
 
 
+# Reduce la recarga de Protección al completar un movimiento.
 func finish_move():
 
 	if protection_steps_left > 0:
@@ -86,6 +88,7 @@ func get_protection_status() -> String:
 	return "Escudo listo en %d pasos" % protection_steps_left
 
 
+# Usa el salto compartido de uno o dos pasos en direcciones ortogonales.
 func get_possible_moves_from(
 	cell: Vector2i,
 	ignore_units := false

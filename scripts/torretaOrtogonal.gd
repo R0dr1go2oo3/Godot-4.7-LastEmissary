@@ -3,6 +3,7 @@ extends Enemy
 class_name TorretaOrtogonal
 
 
+# Calcula las líneas de tiro horizontales y verticales.
 func get_attack_cells_from(
 	cell: Vector2i
 ) -> Array[Vector2i]:
@@ -17,11 +18,13 @@ func get_attack_cells_from(
 	return get_ray_attack_cells_from(cell, directions)
 
 
+# Dispara a todos los objetivos válidos dentro de sus líneas de tiro.
 func attack():
 
 	attack_all_targets()
 
 
+# Permanece inmóvil y dispara solo si tiene un objetivo.
 func take_turn():
 
 	if alive and has_target():

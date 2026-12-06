@@ -18,6 +18,7 @@ func get_stomp_status() -> String:
 	return "Pisotón listo en %d pasos" % stomp_steps_left
 
 
+# Destruye obstáculos y elimina enemigos en las ocho celdas vecinas.
 func use_stomp() -> bool:
 
 	if !alive:
@@ -72,6 +73,7 @@ func use_stomp() -> bool:
 	return affected
 
 
+# Reduce la recarga del Pisotón después de cada movimiento.
 func finish_move():
 
 	if stomp_steps_left > 0:
@@ -83,6 +85,7 @@ func finish_move():
 			stomp_ready = true
 
 
+# Calcula pasos y saltos según haya aliados, enemigos u obstáculos.
 func get_possible_moves_from(
 	cell: Vector2i,
 	_ignore_units := false
@@ -189,6 +192,7 @@ func get_possible_moves_from(
 	return moves
 
 
+# Ejecuta el movimiento y derrota enemigos que cruza o alcanza.
 func move_to(cell: Vector2i) -> bool:
 
 	if !alive:

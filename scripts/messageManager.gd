@@ -21,6 +21,7 @@ func setup(
 # PERGAMINO
 # =====================================
 
+# Recoge automáticamente el pergamino al entrar en su casilla.
 func check_scroll(character: Character):
 
 	if !character.alive:
@@ -38,6 +39,7 @@ func check_scroll(character: Character):
 		)
 
 
+# Permite recoger el pergamino desde una casilla adyacente.
 func use_collect(character: Character) -> bool:
 
 	if !character.alive:
@@ -77,6 +79,7 @@ func use_collect(character: Character) -> bool:
 # MOSTRAR
 # =====================================
 
+# Recoge el pergamino o lo copia a aliados adyacentes sin perder el original.
 func use_show(character: Character) -> bool:
 
 	if !character.alive:

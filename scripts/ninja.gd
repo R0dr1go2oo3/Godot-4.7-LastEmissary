@@ -23,6 +23,7 @@ var stealth_active := false
 var stealth_steps_left := 0
 
 
+# La habilidad está disponible si el Ninja no la preparó ni está oculto.
 func can_use_stealth() -> bool:
 
 	return stealth_ready \
@@ -30,6 +31,7 @@ func can_use_stealth() -> bool:
 		and !stealth_active
 
 
+# Prepara el Sigilo; se activa cuando el Ninja realiza su siguiente movimiento.
 func activate_stealth() -> bool:
 
 	if !can_use_stealth():
@@ -41,6 +43,7 @@ func activate_stealth() -> bool:
 	return true
 
 
+# Actualiza el Sigilo y su recarga después de cada movimiento.
 func finish_move():
 
 	# ---------------------------------
@@ -100,6 +103,7 @@ func get_stealth_status() -> String:
 	return "Sigilo listo en %d pasos" % stealth_steps_left
 
 
+# Usa el salto compartido de uno o dos pasos en direcciones diagonales.
 func get_possible_moves_from(
 	cell: Vector2i,
 	ignore_units := false

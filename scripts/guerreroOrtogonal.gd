@@ -3,6 +3,7 @@ extends Enemy
 class_name GuerreroOrtogonal
 
 
+# El guerrero avanza una casilla en vertical u horizontal.
 func get_possible_moves_from(
 	cell: Vector2i
 ) -> Array[Vector2i]:
@@ -23,6 +24,7 @@ func get_possible_moves_from(
 	return moves
 
 
+# Puede atacar a un personaje en una casilla ortogonal adyacente.
 func get_attack_cells_from(
 	cell: Vector2i
 ) -> Array[Vector2i]:

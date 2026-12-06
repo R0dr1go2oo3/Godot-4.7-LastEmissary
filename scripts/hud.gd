@@ -26,6 +26,7 @@ func _ready() -> void:
 		push_error("No se encontró finTurno.")
 
 
+# Actualiza el indicador del turno actual.
 func set_turn(turn: int) -> void:
 
 	if turn_label == null:
@@ -34,6 +35,7 @@ func set_turn(turn: int) -> void:
 	turn_label.text = "Turno: " + str(turn)
 
 
+# Muestra el estado y las acciones disponibles de cada aliado.
 func set_actions(text: String) -> void:
 
 	if actions_label == null:
@@ -42,6 +44,7 @@ func set_actions(text: String) -> void:
 	actions_label.text = text
 
 
+# Añade una línea y desplaza el historial hasta el evento más reciente.
 func add_log(text: String) -> void:
 
 	if log_label == null:
@@ -61,6 +64,7 @@ func clear_log() -> void:
 	log_label.clear()
 
 
+# Notifica al gestor que el jugador quiere terminar el turno.
 func _on_fin_turno_pressed() -> void:
 
 	end_turn_pressed.emit()

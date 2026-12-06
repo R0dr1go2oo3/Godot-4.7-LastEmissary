@@ -14,6 +14,7 @@ func can_use_overload() -> bool:
 	return !overload_active
 
 
+# Activa el modo que aumenta las acciones disponibles del Robot este turno.
 func activate_overload() -> bool:
 
 	if !can_use_overload():
@@ -24,6 +25,7 @@ func activate_overload() -> bool:
 	return true
 
 
+# La Sobrecarga deja de estar activa al terminar el turno.
 func finish_turn():
 
 	overload_active = false
@@ -38,6 +40,7 @@ func get_overload_status() -> String:
 	return "Sobrecarga lista"
 
 
+# El Robot puede moverse a cualquier casilla vecina libre.
 func get_possible_moves_from(
 	cell: Vector2i,
 	ignore_units := false
