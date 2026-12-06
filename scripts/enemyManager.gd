@@ -3,7 +3,7 @@ extends Node
 class_name EnemyManager
 
 
-const ORTHOGONAL_TURRETS := 10
+const ORTHOGONAL_TURRETS :=  10
 const DIAGONAL_TURRETS := 10
 
 const ORTHOGONAL_WARRIORS := 5

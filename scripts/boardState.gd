@@ -560,6 +560,6 @@ func can_reach_goal(character: Character) -> bool:
 func get_random_scroll_cell() -> Vector2i:
 
 	return get_random_free_cell(
-		5,
-		15
+		9,
+		14
 	)
