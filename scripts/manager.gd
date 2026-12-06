@@ -1,21 +1,15 @@
 extends Node
 
-var board: BoardState
+class_name GameManager
 
 var characters: Array[Character] = []
-
-var selected_character: Character = null
-
-var mouse_tile: TileMapLayer
-var moves_tile: TileMapLayer
-
-var scroll: Scroll
-var game_over := false
 
 @onready var turn_manager: TurnManager = $turnManager
 @onready var message_manager: MessageManager = $messageManager
 @onready var game_setup: GameSetup = $gameSetup
 @onready var enemy_manager: EnemyManager = $enemyManager
+@onready var player_controller: PlayerController = $playerController
+@onready var game_flow: GameFlow = $gameFlow
 
 # Como logManager es hermano de manager, no hijo.
 @onready var log_manager: LogManager = $"../logManager"
@@ -24,112 +18,86 @@ var game_over := false
 @onready var hud: HUD = $"../HUD"
 
 
-# Configura los sistemas del juego y comienza la partida.
-func setup(
-	board_state: BoardState,
-	ground_tile: TileMapLayer,
-	obstacle_tile: TileMapLayer,
-	destroyed_tile: TileMapLayer,
-	mouse_layer: TileMapLayer,
-	moves_layer: TileMapLayer,
-	character_list: Array[Character],
-	scroll_node: Scroll,
-	enemy_container: Node2D,
-	torreta_ortogonal_scene: PackedScene,
-	torreta_diagonal_scene: PackedScene,
-	guerrero_ortogonal_scene: PackedScene,
-	guerrero_diagonal_scene: PackedScene,
-	jefe_scene: PackedScene
-):
+# Configura los sistemas desde un objeto con dependencias nombradas.
+func setup(config: GameConfig) -> void:
+	if config == null:
+		push_error("No se recibió la configuración de la partida.")
+		return
 
-	board = board_state
+	var board: BoardState = config.board_state
+	characters = config.characters
+	var scroll: Scroll = config.scroll
 
-	mouse_tile = mouse_layer as MouseTile
-	moves_tile = moves_layer
+	config.mouse_tile.board = board
+	board.setup(config.ground_tile, config.obstacle_tile, config.destroyed_tile)
 
-	mouse_tile.board = board
-
-	board.setup(
-		ground_tile,
-		obstacle_tile,
-		destroyed_tile
-	)
-
-	# Configurar sistema de logs.
 	log_manager.setup(hud)
 	board.setup_log_manager(log_manager)
-
-	characters = character_list
-
-	# Permite que la IA consulte los movimientos
-	# de todos los personajes.
 	board.setup_characters(characters)
 
-	for character in characters:
-		character.died.connect(_on_character_died)
-
-	scroll = scroll_node
-
 	turn_manager.setup(board, characters)
-
-	message_manager.setup(
-		board,
-		scroll
-	)
-
+	message_manager.setup(board, scroll)
 	enemy_manager.setup(
 		board,
-		enemy_container,
-		torreta_ortogonal_scene,
-		torreta_diagonal_scene,
-		guerrero_ortogonal_scene,
-		guerrero_diagonal_scene,
-		jefe_scene
+		config.enemy_container,
+		config.torreta_ortogonal_scene,
+		config.torreta_diagonal_scene,
+		config.guerrero_ortogonal_scene,
+		config.guerrero_diagonal_scene,
+		config.jefe_scene
 	)
-
 	board.setup_enemy_manager(enemy_manager)
 	board.setup_scroll(scroll)
 
-	game_setup.setup(
+	player_controller.setup(
 		board,
-		mouse_tile,
-		scroll,
+		config.ground_tile,
+		config.moves_tile,
+		turn_manager,
+		message_manager,
+		game_flow
+	)
+	game_flow.setup(
+		board,
 		characters,
-		enemy_manager
+		scroll,
+		turn_manager,
+		enemy_manager,
+		log_manager
 	)
 
-	if hud != null:
+	for character in characters:
+		character.died.connect(game_flow.on_character_died)
 
-		hud.end_turn_pressed.connect(_on_end_turn_pressed)
+	game_setup.setup(board, config.mouse_tile, scroll, characters, enemy_manager)
+
+	game_flow.state_changed.connect(update_hud)
+	player_controller.state_changed.connect(update_hud)
+	if hud != null:
+		hud.end_turn_pressed.connect(game_flow.end_turn)
 
 	if !game_setup.start_game():
-		game_over = true
 		var error_message := "No se pudo iniciar la partida. Pulsa Reiniciar para intentarlo de nuevo."
-		board.add_log(error_message)
-
+		game_flow.finish_game(error_message, false)
 		if hud != null:
 			hud.set_turn(turn_manager.turn)
 			hud.set_actions(error_message)
-
 		return
 
-	if hud != null:
-		update_hud()
+	update_hud()
 
 
 # Refresca turno, acciones, habilidades y estado de los aliados.
-func update_hud():
+func update_hud() -> void:
+	if hud == null or turn_manager == null:
+		return
 
 	hud.set_turn(turn_manager.turn)
-
 	var text := ""
 
 	for character in characters:
-
 		var display_name := character.get_display_name()
-
 		if !character.alive:
-
 			text += display_name + " : Muerto\n"
 			continue
 
@@ -140,299 +108,16 @@ func update_hud():
 		var ability_status := character.get_ability_status()
 		if !ability_status.is_empty():
 			text += " | " + ability_status
-
 		if character.protection:
-
 			text += " | Escudo"
-
 		if character.is_carrier():
-
 			text += " | Portador"
 
 		text += "\n"
 
 	hud.set_actions(text)
-# Selecciona una unidad o intenta mover la unidad seleccionada.
-func handle_click(cell: Vector2i):
 
-	if game_over:
-		return
 
-	var piece: Character = board.get_occupant(cell)
-
-	if selected_character == null:
-
-		if piece == null:
-			return
-
-		if !turn_manager.can_select(piece):
-			return
-
-		select_piece(piece)
-		return
-
-	if piece == selected_character:
-
-		deselect()
-		return
-
-	if piece != null:
-
-		if !turn_manager.can_select(piece):
-			return
-
-		select_piece(piece)
-		return
-
-	move_selected(cell)
-
-
-# Recoge o transmite el mensaje y registra la acción consumida.
-func handle_right_click():
-
-	if game_over:
-		return
-
-	if selected_character == null:
-		return
-
-	if !turn_manager.can_act(selected_character):
-		return
-
-	if !message_manager.use_show(selected_character):
-		return
-
-	turn_manager.register_action(selected_character)
-
-	deselect()
-
-	update_hud()
-
-
-# Activa la habilidad de la unidad seleccionada al pulsar Q.
-func _unhandled_input(event: InputEvent):
-
-	if game_over:
-		return
-
-	if !event.is_action_pressed("useHability"):
-		return
-
-	if selected_character == null:
-		return
-
-	if !selected_character.activate_ability():
-		return
-
-	if selected_character.deselect_after_ability():
-		deselect()
-
-	update_hud()
-
-
-func select_piece(piece: Character):
-
-	if selected_character != null:
-		selected_character.selected = false
-
-	selected_character = piece
-	selected_character.selected = true
-
-	if turn_manager.can_act(piece):
-
-		moves_tile.show_moves(
-			piece.current_cell,
-			piece.get_possible_moves()
-		)
-
-	else:
-
-		var empty_moves: Array[Vector2i] = []
-
-		moves_tile.show_moves(
-			piece.current_cell,
-			empty_moves
-		)
-
-	board.add_log(
-		piece.name + " seleccionado."
-	)
-
-
-func deselect():
-
-	if selected_character == null:
-		return
-
-	selected_character.selected = false
-	selected_character = null
-
-	moves_tile.clear_moves()
-
-
-# Mueve la unidad y resuelve ataques, pergamino, victoria y acción.
-func move_selected(cell: Vector2i):
-
-	# Si ya no puede actuar, solo puede usar habilidad.
-	if !turn_manager.can_act(selected_character):
-
-		deselect()
-		return
-
-	if !(cell in selected_character.get_possible_moves()):
-
-		deselect()
-		return
-
-	var old_cell := selected_character.current_cell
-
-	if !selected_character.move_to(cell):
-		return
-
-	board.move_occupant(
-		old_cell,
-		selected_character.current_cell
-	)
-
-	var enemy: Enemy = board.get_enemy(
-		selected_character.current_cell
-	)
-
-	if enemy != null:
-
-		enemy.take_damage(enemy.health)
-
-	selected_character.finish_move()
-
-	message_manager.check_scroll(
-		selected_character
-	)
-
-	check_victory(
-		selected_character
-	)
-
-	if game_over:
-		return
-
-	check_defeat()
-
-	if game_over:
-		return
-
-	turn_manager.register_action(
-		selected_character
-	)
-
-	deselect()
-
-	update_hud()
-
-
-# Gana cualquier portador que alcance la columna x=24.
-func check_victory(character: Character):
-
-	if !character.is_carrier():
-		return
-
-	if character.current_cell.x != BoardState.ROWS - 1:
-		return
-
-	game_over = true
-
-	deselect()
-
-	board.add_log("¡Victoria!")
-
-	log_manager.disable()
-
-
-# Comprueba si queda vivo algún aliado que lleve el mensaje.
-func has_living_carrier() -> bool:
-
-	for character in characters:
-
-		if !character.alive:
-			continue
-
-		if character.is_carrier():
-
-			return true
-
-	return false
-
-
-func _on_character_died(character: Character):
-
-	if character == selected_character:
-
-		deselect()
-
-	turn_manager.remove_character(character)
-
-	character.queue_free()
-
-	update_hud()
-
-	check_defeat()
-
-
-# Termina la partida si no quedan aliados o portadores vivos.
-func check_defeat():
-
-	# Derrota si todos los personajes han muerto.
-	if characters.is_empty():
-
-		game_over = true
-
-		deselect()
-
-		board.add_log("¡Derrota!")
-
-		log_manager.disable()
-
-		return
-
-	# Si el pergamino aún está en el tablero,
-	# todavía es posible ganar.
-	if scroll.visible:
-		return
-
-	# El pergamino ya fue recogido.
-	# Si no queda ningún portador vivo,
-	# la partida está perdida.
-	if !has_living_carrier():
-
-		game_over = true
-
-		deselect()
-
-		board.add_log("¡Derrota!")
-
-		log_manager.disable()
-
-
-# Ejecuta enemigos, colapso del tablero y avance de turno.
-func _on_end_turn_pressed():
-
-	if game_over:
-		return
-
-	deselect()
-
-	enemy_manager.enemy_turn()
-
-	# La partida pudo terminar durante
-	# el turno enemigo.
-	if game_over:
-		return
-
-	turn_manager.end_turn()
-
-	update_hud()
-
-
-# Recarga la escena para empezar otra partida.
+# Recarga la escena para iniciar una partida nueva.
 func _on_reiniciar_pressed() -> void:
-
 	get_tree().reload_current_scene()

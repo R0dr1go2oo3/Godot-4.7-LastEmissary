@@ -1,7 +1,7 @@
 extends Node2D
 
 
-@onready var game_manager = $manager
+@onready var game_manager: GameManager = $manager
 
 @onready var board_state = $boardState
 
@@ -37,43 +37,20 @@ func _ready():
 		robot
 	]
 
-	game_manager.setup(
-		board_state,
-		full_tile,
-		obstacle_tile,
-		destroyed_tile,
-		empty_tile,
-		select_tile,
-		characters,
-		scroll,
-		enemy_container,
-		torreta_ortogonal_scene,
-		torreta_diagonal_scene,
-		guerrero_ortogonal_scene,
-		guerrero_diagonal_scene,
-		jefe_scene
-	)
+	var config := GameConfig.new()
+	config.board_state = board_state
+	config.ground_tile = full_tile
+	config.obstacle_tile = obstacle_tile
+	config.destroyed_tile = destroyed_tile
+	config.mouse_tile = empty_tile as MouseTile
+	config.moves_tile = select_tile
+	config.characters = characters
+	config.scroll = scroll
+	config.enemy_container = enemy_container
+	config.torreta_ortogonal_scene = torreta_ortogonal_scene
+	config.torreta_diagonal_scene = torreta_diagonal_scene
+	config.guerrero_ortogonal_scene = guerrero_ortogonal_scene
+	config.guerrero_diagonal_scene = guerrero_diagonal_scene
+	config.jefe_scene = jefe_scene
 
-
-# Convierte los clics del ratón en selección, movimiento o acción.
-func _unhandled_input(event):
-
-	if !(event is InputEventMouseButton):
-		return
-
-	if !event.pressed:
-		return
-
-	if event.button_index == MOUSE_BUTTON_LEFT:
-
-		var cell: Vector2i = full_tile.local_to_map(
-			full_tile.to_local(
-				full_tile.get_global_mouse_position()
-			)
-		)
-
-		game_manager.handle_click(cell)
-
-	elif event.button_index == MOUSE_BUTTON_RIGHT:
-
-		game_manager.handle_right_click()
+	game_manager.setup(config)
