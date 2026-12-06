@@ -16,6 +16,8 @@ var board: BoardState
 var enemy_container: Node2D
 
 var enemies: Array[Enemy] = []
+# Detiene el resto de apariciones cuando se agota el espacio libre.
+var spawn_capacity_exhausted := false
 
 var torreta_ortogonal_scene: PackedScene
 var torreta_diagonal_scene: PackedScene
@@ -56,12 +58,23 @@ func setup(
 func generate_enemies():
 
 	clear_enemies()
+	spawn_capacity_exhausted = false
 
 	spawn_orthogonal_turrets()
+	if spawn_capacity_exhausted:
+		return
+
 	spawn_diagonal_turrets()
+	if spawn_capacity_exhausted:
+		return
 
 	spawn_orthogonal_warriors()
+	if spawn_capacity_exhausted:
+		return
+
 	spawn_diagonal_warriors()
+	if spawn_capacity_exhausted:
+		return
 
 	generate_boss()
 
@@ -69,6 +82,8 @@ func generate_enemies():
 func spawn_orthogonal_turrets() -> void:
 
 	for i in ORTHOGONAL_TURRETS:
+		if spawn_capacity_exhausted:
+			return
 
 		spawn_orthogonal_turret(
 			board.get_random_free_cell(3, 23)
@@ -78,6 +93,8 @@ func spawn_orthogonal_turrets() -> void:
 func spawn_diagonal_turrets() -> void:
 
 	for i in DIAGONAL_TURRETS:
+		if spawn_capacity_exhausted:
+			return
 
 		spawn_diagonal_turret(
 			board.get_random_free_cell(3, 23)
@@ -87,6 +104,8 @@ func spawn_diagonal_turrets() -> void:
 func spawn_orthogonal_warriors() -> void:
 
 	for i in ORTHOGONAL_WARRIORS:
+		if spawn_capacity_exhausted:
+			return
 
 		spawn_orthogonal_warrior(
 			board.get_random_free_cell(9, 23)
@@ -96,6 +115,8 @@ func spawn_orthogonal_warriors() -> void:
 func spawn_diagonal_warriors() -> void:
 
 	for i in DIAGONAL_WARRIORS:
+		if spawn_capacity_exhausted:
+			return
 
 		spawn_diagonal_warrior(
 			board.get_random_free_cell(9, 23)
@@ -105,6 +126,8 @@ func spawn_diagonal_warriors() -> void:
 func generate_boss() -> void:
 
 	for i in BOSSES:
+		if spawn_capacity_exhausted:
+			return
 
 		spawn_boss(
 			board.get_random_free_cell(19, 24)
@@ -160,6 +183,16 @@ func spawn_enemy(
 	scene: PackedScene,
 	cell: Vector2i
 ) -> Enemy:
+
+	if spawn_capacity_exhausted:
+		return null
+
+	if !board.is_cell_free(cell):
+		spawn_capacity_exhausted = true
+		board.add_log(
+			"No quedan casillas libres; se omiten los enemigos restantes."
+		)
+		return null
 
 	var enemy := scene.instantiate() as Enemy
 

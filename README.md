@@ -9,12 +9,12 @@ Abre `project.godot` con Godot 4.7 y ejecuta la escena principal `main.tscn`. La
 ## Juego
 
 - El tablero mide 25 columnas por 10 filas. Las coordenadas son `(x, y)`, desde `(0, 0)` hasta `(24, 9)`.
-- Paladín, Ninja, Sumo y Robot aparecen en la columna `x = 0`. Los obstáculos se generan al azar y el tablero se regenera hasta 100 veces para asegurar una ruta a la meta para cada personaje; si no lo consigue, muestra un error y permite reiniciar.
+- Paladín, Ninja, Sumo y Robot aparecen en la columna `x = 0`. Los obstáculos se generan al azar y el tablero se regenera hasta 100 veces para asegurar una ruta a la meta para cada personaje; si falla la generación o no hay espacio para el pergamino, muestra un error y permite reiniciar.
 - El pergamino aparece en una casilla libre entre `x = 9` y `x = 14` (columnas 10–15 para el jugador). Al entrar en su casilla se recoge automáticamente. Un portador que llega a `x = 24` gana; si el pergamino ya se recogió y mueren todos sus portadores, la partida termina en derrota.
 - **Mostrar** entrega copias del mensaje a los aliados vivos adyacentes que aún no lo tengan; quien lo transmite conserva el suyo.
 - Cada personaje puede realizar una acción por turno; el Robot puede realizar hasta tres y la Sobrecarga aumenta ese límite a cuatro. El jugador puede terminar el turno desde el HUD; entonces actúan los enemigos.
 - Al terminar cada cuarto turno se destruyen dos columnas desde la izquierda. Las unidades, enemigos, obstáculos y pergamino que estén allí se eliminan.
-- La partida genera 10 torretas ortogonales, 10 diagonales, 5 guerreros de cada orientación y 2 jefes. Las torretas son inmóviles; los guerreros y jefes buscan acercarse y atacar. Los ataques se resuelven al terminar el turno del jugador.
+- La partida genera 10 torretas ortogonales, 10 diagonales, 5 guerreros de cada orientación y 2 jefes. Las torretas son inmóviles; los guerreros y jefes buscan acercarse y atacar al terminar el turno del jugador. Si se agotan las casillas, se omiten los enemigos restantes y se avisa en el registro.
 
 ### Controles
 

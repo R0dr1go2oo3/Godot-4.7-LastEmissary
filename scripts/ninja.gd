@@ -31,6 +31,26 @@ func can_use_stealth() -> bool:
 		and !stealth_active
 
 
+# Expone Sigilo mediante la interfaz común de habilidades.
+func can_use_ability() -> bool:
+	return can_use_stealth()
+
+
+# Prepara Sigilo y registra el resultado en el log.
+func activate_ability() -> bool:
+	if activate_stealth():
+		board.add_log("Ninja prepara el Sigilo.")
+		return true
+
+	board.add_log(get_stealth_status())
+	return false
+
+
+# Devuelve el estado de Sigilo para el HUD común.
+func get_ability_status() -> String:
+	return get_stealth_status()
+
+
 # Prepara el Sigilo; se activa cuando el Ninja realiza su siguiente movimiento.
 func activate_stealth() -> bool:
 
@@ -44,7 +64,7 @@ func activate_stealth() -> bool:
 
 
 # Actualiza el Sigilo y su recarga después de cada movimiento.
-func finish_move():
+func finish_move() -> void:
 
 	# ---------------------------------
 	# Entrar en Sigilo
@@ -54,6 +74,7 @@ func finish_move():
 
 		stealth_prepared = false
 		stealth_active = true
+		board.add_log("Ninja entra en Sigilo.")
 
 		return
 
@@ -65,6 +86,7 @@ func finish_move():
 
 		stealth_active = false
 		stealth_steps_left = STEALTH_COOLDOWN
+		board.add_log("Ninja sale del Sigilo.")
 
 		return
 

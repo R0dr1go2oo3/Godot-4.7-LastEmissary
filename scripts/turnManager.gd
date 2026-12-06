@@ -5,205 +5,78 @@ class_name TurnManager
 var turn := 1
 
 var board: BoardState = null
-
-var robot: Robot = null
 var characters: Array[Character] = []
-
-var robot_actions := 0
-var pieces_acted: Array[Character] = []
-
-# Turnos restantes de recarga del Robot.
-# 0 = disponible.
-var robot_cooldown := 1
+var actions_used: Dictionary = {}
 
 
-func setup(
-	board_state: BoardState,
-	robot_character: Character,
-	character_list: Array[Character]
-):
-
+# Prepara el seguimiento de acciones para todos los aliados.
+func setup(board_state: BoardState, character_list: Array[Character]) -> void:
 	board = board_state
-
-	robot = robot_character as Robot
 	characters = character_list
-
 	turn = 1
-	robot_actions = 0
-	pieces_acted.clear()
-
-	# El Robot comienza disponible
-	# en el turno 2.
-	robot_cooldown = 1
+	_reset_actions()
 
 
-# Permite seleccionar aliados vivos con acción o habilidad lista.
+# Permite seleccionar aliados con movimiento disponible o habilidad lista.
 func can_select(piece: Character) -> bool:
-
-	if piece == null:
+	if piece == null or !piece.alive:
 		return false
 
-	if !piece.alive:
-		return false
-
-	if can_act(piece):
-		return true
-
-	if piece is Robot:
-		return (piece as Robot).can_use_overload()
-
-	if piece is Ninja:
-		return (piece as Ninja).can_use_stealth()
-
-	if piece is Paladin:
-		return (piece as Paladin).can_use_protection()
-
-	if piece is Sumo:
-		return (piece as Sumo).stomp_ready
-
-	return false
+	return can_act(piece) or piece.can_use_ability()
 
 
-# Comprueba el límite de acciones y la recarga del Robot.
+# Comprueba el límite de acciones y la recarga propia de cada aliado.
 func can_act(piece: Character) -> bool:
-
-	if piece == null:
+	if piece == null or !piece.alive or piece.is_recharging():
 		return false
 
-	if !piece.alive:
-		return false
-
-	if piece == robot:
-
-		if robot_is_recharging():
-			return false
-
-		return robot_actions < get_robot_max_actions()
-
-	return piece not in pieces_acted
+	return get_actions_used(piece) < piece.get_max_actions_per_turn()
 
 
 # Registra una acción consumida por un aliado vivo.
-func register_action(piece: Character):
+func register_action(piece: Character) -> void:
+	if piece == null or !piece.alive:
+		return
 
+	actions_used[piece] = get_actions_used(piece) + 1
+
+
+func remove_character(piece: Character) -> void:
 	if piece == null:
 		return
 
-	if !piece.alive:
-		return
-
-	if piece == robot:
-
-		robot_actions += 1
-		return
-
-	if piece not in pieces_acted:
-
-		pieces_acted.append(piece)
-
-
-func remove_character(piece: Character):
-
-	if piece == null:
-		return
-
-	pieces_acted.erase(piece)
+	actions_used.erase(piece)
 	characters.erase(piece)
 
-	if piece == robot:
 
-		robot = null
-
-
-# Cierra efectos, avanza recargas, colapsa el tablero y cambia turno.
-func end_turn():
-
-	# =====================================
-	# Finalizar efectos temporales
-	# =====================================
-
+# Cierra efectos, actualiza recargas, colapsa el tablero y cambia el turno.
+func end_turn() -> void:
 	for character in characters:
-
-		if character == null:
+		if character == null or !character.alive:
 			continue
 
-		if !character.alive:
-			continue
-
-		character.protection = false
-
-	if robot != null:
-
-		# Si el Robot actuó este turno,
-		# comienza su recarga.
-		if robot_actions > 0:
-
-			if robot.overload_active:
-				robot_cooldown = 3
-			else:
-				robot_cooldown = 2
-
-		robot.finish_turn()
-
-	# Reduce la recarga al finalizar el turno.
-	if robot_cooldown > 0:
-
-		robot_cooldown -= 1
+		character.finish_turn(get_actions_used(character))
 
 	board.cleanup_destroyed_cells()
 
 	if turn % 4 == 0:
-
 		board.destroy_next_columns(2)
 
 	turn += 1
-
-	pieces_acted.clear()
-	robot_actions = 0
-
+	_reset_actions()
 	board.add_log("Comienza el turno " + str(turn) + ".")
 
 
-# =====================================
-# CONSULTAS
-# =====================================
-
-func robot_is_recharging() -> bool:
-
-	return robot_cooldown > 0
+func _reset_actions() -> void:
+	actions_used.clear()
+	for character in characters:
+		if character != null:
+			actions_used[character] = 0
 
 
-# =====================================
-# HUD
-# =====================================
-
-func has_acted(character: Character) -> bool:
-
+# Devuelve las acciones consumidas por un aliado en el turno actual.
+func get_actions_used(character: Character) -> int:
 	if character == null:
-		return false
+		return 0
 
-	if !character.alive:
-		return true
-
-	if character == robot:
-
-		if robot_is_recharging():
-			return true
-
-		return robot_actions >= get_robot_max_actions()
-
-	return character in pieces_acted
-
-
-func get_robot_actions() -> int:
-
-	return robot_actions
-
-
-# Devuelve el límite normal del Robot o el ampliado por Sobrecarga.
-func get_robot_max_actions() -> int:
-
-	if robot != null and robot.overload_active:
-		return 4
-
-	return 3
+	return int(actions_used.get(character, 0))

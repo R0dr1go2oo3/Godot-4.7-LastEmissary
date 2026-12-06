@@ -2,7 +2,6 @@ extends Node
 
 var board: BoardState
 
-var robot: Robot = null
 var characters: Array[Character] = []
 
 var selected_character: Character = null
@@ -69,15 +68,9 @@ func setup(
 	for character in characters:
 		character.died.connect(_on_character_died)
 
-	robot = find_robot()
-
 	scroll = scroll_node
 
-	turn_manager.setup(
-		board,
-		robot,
-		characters
-	)
+	turn_manager.setup(board, characters)
 
 	message_manager.setup(
 		board,
@@ -111,9 +104,7 @@ func setup(
 
 	if !game_setup.start_game():
 		game_over = true
-		var attempt_limit: int = GameSetup.MAX_BOARD_GENERATION_ATTEMPTS
-		var error_message := "No se encontró un tablero válido tras %d intentos." % attempt_limit
-		error_message += " Pulsa Reiniciar."
+		var error_message := "No se pudo iniciar la partida. Pulsa Reiniciar para intentarlo de nuevo."
 		board.add_log(error_message)
 
 		if hud != null:
@@ -135,77 +126,20 @@ func update_hud():
 
 	for character in characters:
 
+		var display_name := character.get_display_name()
+
 		if !character.alive:
 
-			text += character.name + " : Muerto\n"
+			text += display_name + " : Muerto\n"
 			continue
 
-		if character == robot:
+		text += display_name + " : " + character.get_turn_status(
+			turn_manager.get_actions_used(character)
+		)
 
-			if turn_manager.robot_is_recharging():
-
-				text += "Robot : Recargando"
-
-			else:
-
-				text += "Robot : %d/%d acciones" % [
-					turn_manager.get_robot_actions(),
-					turn_manager.get_robot_max_actions()
-				]
-
-			text += " | " + robot.get_overload_status()
-
-		elif character is Ninja:
-
-			var ninja := character as Ninja
-
-			if turn_manager.has_acted(character):
-
-				text += "Ninja : Ya actuó"
-
-			else:
-
-				text += "Ninja : Disponible"
-
-			text += " | " + ninja.get_stealth_status()
-
-		elif character is Paladin:
-
-			var paladin := character as Paladin
-
-			if turn_manager.has_acted(character):
-
-				text += "Paladín : Ya actuó"
-
-			else:
-
-				text += "Paladín : Disponible"
-
-			text += " | " + paladin.get_protection_status()
-
-		elif character is Sumo:
-
-			var sumo := character as Sumo
-
-			if turn_manager.has_acted(character):
-
-				text += "Sumo : Ya actuó"
-
-			else:
-
-				text += "Sumo : Disponible"
-
-			text += " | " + sumo.get_stomp_status()
-
-		else:
-
-			if turn_manager.has_acted(character):
-
-				text += character.name + " : Ya actuó"
-
-			else:
-
-				text += character.name + " : Disponible"
+		var ability_status := character.get_ability_status()
+		if !ability_status.is_empty():
+			text += " | " + ability_status
 
 		if character.protection:
 
@@ -218,20 +152,6 @@ func update_hud():
 		text += "\n"
 
 	hud.set_actions(text)
-
-
-func find_robot() -> Robot:
-
-	for character in characters:
-
-		if character.name == "Robot":
-			return character as Robot
-
-	push_error("No se encontró un Robot.")
-
-	return null
-
-
 # Selecciona una unidad o intenta mover la unidad seleccionada.
 func handle_click(cell: Vector2i):
 
@@ -301,113 +221,13 @@ func _unhandled_input(event: InputEvent):
 	if selected_character == null:
 		return
 
-	# =====================================
-	# Robot
-	# =====================================
-
-	if selected_character == robot:
-
-		if robot.activate_overload():
-
-			board.add_log("Robot activa Sobrecarga.")
-			update_hud()
-			return
-
-		board.add_log(
-			robot.get_overload_status()
-		)
-
+	if !selected_character.activate_ability():
 		return
 
-	# =====================================
-	# Ninja
-	# =====================================
-
-	if selected_character is Ninja:
-
-		var ninja := selected_character as Ninja
-
-		if ninja.activate_stealth():
-
-			board.add_log("Ninja prepara el Sigilo.")
-			update_hud()
-			return
-
-		board.add_log(
-			ninja.get_stealth_status()
-		)
-
-		return
-
-	# =====================================
-	# Paladín
-	# =====================================
-
-	if selected_character is Paladin:
-
-		var paladin := selected_character as Paladin
-
-		if paladin.use_protection():
-
-			board.add_log(
-				"Paladín protegió a los aliados cercanos."
-			)
-
-			deselect()
-
-			update_hud()
-
-			return
-
-		if paladin.can_use_protection():
-
-			board.add_log(
-				"No hay aliados cercanos para proteger."
-			)
-
-		else:
-
-			board.add_log(
-				paladin.get_protection_status()
-			)
-
-		return
-
-	# =====================================
-	# Sumo
-	# =====================================
-
-	if selected_character is Sumo:
-
-		var sumo := selected_character as Sumo
-
-		if !sumo.stomp_ready:
-
-			board.add_log(
-				sumo.get_stomp_status()
-			)
-
-			return
-
-		if !sumo.use_stomp():
-
-			board.add_log(
-				"El Pisotón no tuvo efecto."
-			)
-
-			return
-
-		board.add_log(
-			"Sumo utilizó Pisotón."
-		)
-
-		# Temporalmente el Pisotón no consume acción.
-
+	if selected_character.deselect_after_ability():
 		deselect()
 
-		update_hud()
-
-		return
+	update_hud()
 
 
 func select_piece(piece: Character):
@@ -482,46 +302,7 @@ func move_selected(cell: Vector2i):
 
 		enemy.take_damage(enemy.health)
 
-	# =====================================
-	# Ninja
-	# =====================================
-
-	if selected_character is Ninja:
-
-		var ninja := selected_character as Ninja
-
-		var was_prepared := ninja.stealth_prepared
-		var was_hidden := ninja.stealth_active
-
-		ninja.finish_move()
-
-		if was_prepared:
-
-			board.add_log("Ninja entra en Sigilo.")
-
-		elif was_hidden:
-
-			board.add_log("Ninja sale del Sigilo.")
-
-	# =====================================
-	# Paladín
-	# =====================================
-
-	if selected_character is Paladin:
-
-		var paladin := selected_character as Paladin
-
-		paladin.finish_move()
-
-	# =====================================
-	# Sumo
-	# =====================================
-
-	if selected_character is Sumo:
-
-		var sumo := selected_character as Sumo
-
-		sumo.finish_move()
+	selected_character.finish_move()
 
 	message_manager.check_scroll(
 		selected_character
@@ -588,10 +369,6 @@ func _on_character_died(character: Character):
 		deselect()
 
 	turn_manager.remove_character(character)
-
-	if character == robot:
-
-		robot = null
 
 	character.queue_free()
 

@@ -37,6 +37,7 @@ animations = [{
 
 [node name="Robot" type="Node2D" unique_id=1519225630]
 script = ExtResource("1_dfm56")
+actions_per_turn = 3
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=404987996]
 texture_filter = 1

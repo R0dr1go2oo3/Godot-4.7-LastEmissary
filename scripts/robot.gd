@@ -7,11 +7,44 @@ class_name Robot
 # ----------------------------
 
 var overload_active := false
+var cooldown_turns := 1
 
 
 func can_use_overload() -> bool:
 
 	return !overload_active
+
+
+func get_max_actions_per_turn() -> int:
+	return actions_per_turn + (1 if overload_active else 0)
+
+
+func is_recharging() -> bool:
+	return cooldown_turns > 0
+
+
+# Expone Sobrecarga mediante la interfaz común de habilidades.
+func can_use_ability() -> bool:
+	return can_use_overload()
+
+
+# Activa Sobrecarga y registra el resultado en el log.
+func activate_ability() -> bool:
+	if activate_overload():
+		board.add_log("Robot activa Sobrecarga.")
+		return true
+
+	if is_recharging():
+		board.add_log("Robot está recargando.")
+	else:
+		board.add_log(get_overload_status())
+
+	return false
+
+
+# Devuelve el estado de Sobrecarga para el HUD común.
+func get_ability_status() -> String:
+	return get_overload_status()
 
 
 # Activa el modo que aumenta las acciones disponibles del Robot este turno.
@@ -25,10 +58,17 @@ func activate_overload() -> bool:
 	return true
 
 
-# La Sobrecarga deja de estar activa al terminar el turno.
-func finish_turn():
+# Aplica recarga según las acciones usadas y termina la Sobrecarga.
+func finish_turn(actions_used: int) -> void:
+	if actions_used > 0:
+		cooldown_turns = 3 if overload_active else 2
 
 	overload_active = false
+
+	if cooldown_turns > 0:
+		cooldown_turns -= 1
+
+	super.finish_turn(actions_used)
 
 
 func get_overload_status() -> String:

@@ -17,6 +17,38 @@ func can_use_protection() -> bool:
 	return alive and protection_ready
 
 
+# Expone Protección mediante la interfaz común de habilidades.
+func can_use_ability() -> bool:
+	return can_use_protection()
+
+
+# Activa Protección y registra el resultado en el log.
+func activate_ability() -> bool:
+	if use_protection():
+		board.add_log("Paladín protegió a los aliados cercanos.")
+		return true
+
+	if can_use_protection():
+		board.add_log("No hay aliados cercanos para proteger.")
+	else:
+		board.add_log(get_protection_status())
+
+	return false
+
+
+# Devuelve el estado de Protección para el HUD común.
+func get_ability_status() -> String:
+	return get_protection_status()
+
+
+func get_display_name() -> String:
+	return "Paladín"
+
+
+func deselect_after_ability() -> bool:
+	return true
+
+
 # Protege al propio Paladín y a los aliados adyacentes de un golpe.
 func use_protection() -> bool:
 
@@ -68,7 +100,7 @@ func use_protection() -> bool:
 
 
 # Reduce la recarga de Protección al completar un movimiento.
-func finish_move():
+func finish_move() -> void:
 
 	if protection_steps_left > 0:
 

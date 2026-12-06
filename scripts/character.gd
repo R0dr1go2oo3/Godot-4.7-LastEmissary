@@ -6,6 +6,7 @@ signal died(character: Character)
 
 
 @export var max_health := 1
+@export var actions_per_turn := 1
 @export var can_carry_message := true
 
 
@@ -129,6 +130,57 @@ func get_possible_moves_from(
 ) -> Array[Vector2i]:
 
 	return []
+
+
+# Métodos comunes que cada aliado puede especializar.
+func get_max_actions_per_turn() -> int:
+	return actions_per_turn
+
+
+func is_recharging() -> bool:
+	return false
+
+
+func can_use_ability() -> bool:
+	return false
+
+
+func activate_ability() -> bool:
+	return false
+
+
+func get_ability_status() -> String:
+	return ""
+
+
+func get_display_name() -> String:
+	return name
+
+
+func deselect_after_ability() -> bool:
+	return false
+
+
+func get_turn_status(actions_used: int) -> String:
+	if is_recharging():
+		return "Recargando"
+
+	var max_actions := get_max_actions_per_turn()
+	if max_actions > 1:
+		return "%d/%d acciones" % [actions_used, max_actions]
+
+	if actions_used >= max_actions:
+		return "Ya actuó"
+
+	return "Disponible"
+
+
+func finish_move() -> void:
+	pass
+
+
+func finish_turn(_actions_used: int) -> void:
+	protection = false
 
 
 # Comparte el movimiento de uno o dos pasos de Ninja y Paladín.

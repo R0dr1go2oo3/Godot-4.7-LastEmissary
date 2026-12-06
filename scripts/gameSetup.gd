@@ -55,9 +55,10 @@ func start_game() -> bool:
 
 	spawn_characters()
 
-	enemy_manager.generate_enemies()
+	if !spawn_scroll():
+		return false
 
-	spawn_scroll()
+	enemy_manager.generate_enemies()
 
 	board.add_log("La partida ha comenzado.")
 	return true
@@ -129,14 +130,18 @@ func spawn_characters():
 
 
 # Coloca el pergamino en una celda libre del rango definido por el tablero.
-func spawn_scroll():
+func spawn_scroll() -> bool:
 
 	scroll.setup(board)
 
 	var cell := board.get_random_scroll_cell()
+	if !board.is_cell_free(cell):
+		push_error("No hay casillas libres para colocar el pergamino.")
+		return false
 
 	scroll.spawn(cell)
 
 	board.add_log(
 		"El pergamino apareció en " + str(cell) + "."
 	)
+	return true

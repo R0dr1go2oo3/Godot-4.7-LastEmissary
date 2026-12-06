@@ -18,6 +18,34 @@ func get_stomp_status() -> String:
 	return "Pisotón listo en %d pasos" % stomp_steps_left
 
 
+# Expone Pisotón mediante la interfaz común de habilidades.
+func can_use_ability() -> bool:
+	return alive and stomp_ready
+
+
+# Usa Pisotón sin consumir una acción de movimiento.
+func activate_ability() -> bool:
+	if !stomp_ready:
+		board.add_log(get_stomp_status())
+		return false
+
+	if !use_stomp():
+		board.add_log("El Pisotón no tuvo efecto.")
+		return false
+
+	board.add_log("Sumo utilizó Pisotón.")
+	return true
+
+
+# Devuelve el estado de Pisotón para el HUD común.
+func get_ability_status() -> String:
+	return get_stomp_status()
+
+
+func deselect_after_ability() -> bool:
+	return true
+
+
 # Destruye obstáculos y elimina enemigos en las ocho celdas vecinas.
 func use_stomp() -> bool:
 
@@ -74,7 +102,7 @@ func use_stomp() -> bool:
 
 
 # Reduce la recarga del Pisotón después de cada movimiento.
-func finish_move():
+func finish_move() -> void:
 
 	if stomp_steps_left > 0:
 

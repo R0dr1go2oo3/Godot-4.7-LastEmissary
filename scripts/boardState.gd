@@ -5,6 +5,8 @@ class_name BoardState
 
 const ROWS := 25
 const COLUMNS := 10
+# Sentinel que indica que no se encontró una celda libre.
+const INVALID_CELL := Vector2i(-1, -1)
 
 
 var grid: Dictionary = {}
@@ -144,7 +146,7 @@ func is_cell_free(cell: Vector2i) -> bool:
 	return true
 
 
-# Elige al azar una celda libre dentro del rango horizontal indicado.
+# Elige una celda libre del rango; devuelve INVALID_CELL si no hay ninguna.
 func get_random_free_cell(
 	min_column: int,
 	max_column: int
@@ -163,10 +165,7 @@ func get_random_free_cell(
 				candidates.append(cell)
 
 	if candidates.is_empty():
-
-		push_error("No hay casillas libres.")
-
-		return Vector2i.ZERO
+		return INVALID_CELL
 
 	candidates.shuffle()
 
