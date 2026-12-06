@@ -105,12 +105,24 @@ func setup(
 		enemy_manager
 	)
 
-	game_setup.start_game()
-
 	if hud != null:
 
 		hud.end_turn_pressed.connect(_on_end_turn_pressed)
 
+	if !game_setup.start_game():
+		game_over = true
+		var attempt_limit: int = GameSetup.MAX_BOARD_GENERATION_ATTEMPTS
+		var error_message := "No se encontró un tablero válido tras %d intentos." % attempt_limit
+		error_message += " Pulsa Reiniciar."
+		board.add_log(error_message)
+
+		if hud != null:
+			hud.set_turn(turn_manager.turn)
+			hud.set_actions(error_message)
+
+		return
+
+	if hud != null:
 		update_hud()
 
 

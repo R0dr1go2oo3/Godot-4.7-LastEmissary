@@ -3,6 +3,9 @@ extends Node
 class_name GameSetup
 
 
+const MAX_BOARD_GENERATION_ATTEMPTS := 100
+
+
 var board: BoardState
 
 var mouse_tile: TileMapLayer
@@ -37,7 +40,7 @@ func setup(
 
 
 # Prepara tablero, unidades, enemigos y pergamino al iniciar.
-func start_game():
+func start_game() -> bool:
 
 	randomize()
 
@@ -45,7 +48,8 @@ func start_game():
 
 	setup_characters()
 
-	generate_valid_board()
+	if !generate_valid_board():
+		return false
 
 	mouse_tile.ground_tile = board.ground_tile
 
@@ -56,6 +60,7 @@ func start_game():
 	spawn_scroll()
 
 	board.add_log("La partida ha comenzado.")
+	return true
 
 
 func setup_characters():
@@ -66,9 +71,9 @@ func setup_characters():
 
 
 # Regenera obstáculos y apariciones hasta validar rutas para todos.
-func generate_valid_board():
+func generate_valid_board() -> bool:
 
-	while true:
+	for _attempt in range(MAX_BOARD_GENERATION_ATTEMPTS):
 
 		board.create_obstacles()
 
@@ -79,7 +84,13 @@ func generate_valid_board():
 		assign_spawn_cells()
 
 		if board_is_valid():
-			break
+			return true
+
+	push_error(
+		"No se pudo generar un tablero válido tras %d intentos."
+		% MAX_BOARD_GENERATION_ATTEMPTS
+	)
+	return false
 
 
 func assign_spawn_cells():

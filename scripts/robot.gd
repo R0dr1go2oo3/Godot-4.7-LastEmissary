@@ -66,6 +66,9 @@ func get_possible_moves_from(
 		if !board.is_inside_board(target):
 			continue
 
+		if board.is_destroyed(target):
+			continue
+
 		if board.has_obstacle(target):
 			continue
 

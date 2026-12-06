@@ -111,6 +111,9 @@ func get_possible_moves_from(
 		if !board.is_inside_board(first):
 			continue
 
+		if board.is_destroyed(first):
+			continue
+
 		var second: Vector2i = first + dir
 
 		# =====================================
@@ -136,6 +139,9 @@ func get_possible_moves_from(
 			if !board.is_inside_board(second):
 				continue
 
+			if board.is_destroyed(second):
+				continue
+
 			# No puede saltar dos obstáculos.
 			if board.has_obstacle(second):
 				continue
@@ -158,6 +164,9 @@ func get_possible_moves_from(
 			if !board.is_inside_board(second):
 				continue
 
+			if board.is_destroyed(second):
+				continue
+
 			if board.has_obstacle(second):
 				continue
 
@@ -176,6 +185,9 @@ func get_possible_moves_from(
 		if board.has_obstacle(first):
 
 			if !board.is_inside_board(second):
+				continue
+
+			if board.is_destroyed(second):
 				continue
 
 			# No puede saltar dos obstáculos.
@@ -202,6 +214,10 @@ func move_to(cell: Vector2i) -> bool:
 		return false
 
 	if !board.is_inside_board(cell):
+		return false
+
+	if board.is_destroyed(cell):
+		board.add_log("No puedes moverte sobre una columna destruida.")
 		return false
 
 	if board.has_obstacle(cell):
