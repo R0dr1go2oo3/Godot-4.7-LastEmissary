@@ -80,8 +80,7 @@ func setup(
 
 	message_manager.setup(
 		board,
-		scroll,
-		characters
+		scroll
 	)
 
 	enemy_manager.setup(

@@ -173,11 +173,6 @@ func robot_is_recharging() -> bool:
 # HUD
 # =====================================
 
-func get_characters() -> Array[Character]:
-
-	return characters
-
-
 func has_acted(character: Character) -> bool:
 
 	if character == null:

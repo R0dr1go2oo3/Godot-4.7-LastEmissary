@@ -6,7 +6,6 @@ signal died(character: Character)
 
 
 @export var max_health := 1
-@export var actions_per_turn := 1
 @export var can_carry_message := true
 
 
@@ -126,6 +125,53 @@ func get_possible_moves_from(
 	return []
 
 
+func get_leap_moves_from(
+	cell: Vector2i,
+	directions: Array[Vector2i],
+	ignore_units := false
+) -> Array[Vector2i]:
+
+	var moves: Array[Vector2i] = []
+
+	for dir: Vector2i in directions:
+
+		var middle := cell + dir
+
+		if !board.is_inside_board(middle):
+			continue
+
+		if board.has_obstacle(middle) or board.is_destroyed(middle):
+			continue
+
+		if !ignore_units and board.is_occupied(middle):
+			continue
+
+		if board.has_enemy(middle):
+			moves.append(middle)
+			continue
+
+		moves.append(middle)
+
+		var target := cell + dir * 2
+
+		# Permitir un salto reducido hacia la meta final.
+		if dir.x == 1 and target.x == BoardState.ROWS:
+			target = Vector2i(BoardState.ROWS - 1, target.y)
+
+		if !board.is_inside_board(target):
+			continue
+
+		if board.has_obstacle(target) or board.is_destroyed(target):
+			continue
+
+		if !ignore_units and board.is_occupied(target):
+			continue
+
+		moves.append(target)
+
+	return moves
+
+
 # =====================================
 # VIDA
 # =====================================
@@ -157,17 +203,6 @@ func take_damage(amount: int):
 	if health <= 0:
 
 		die()
-
-
-func heal(amount: int):
-
-	if !alive:
-		return
-
-	health = min(
-		health + amount,
-		max_health
-	)
 
 
 func die():

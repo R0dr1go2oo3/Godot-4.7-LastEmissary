@@ -4,7 +4,6 @@ class_name Enemy
 
 
 @export var max_health := 1
-@export var actions_per_turn := 2
 
 
 const MOVE_TIME := 0.18
@@ -159,25 +158,126 @@ func has_target() -> bool:
 	return false
 
 
-func can_attack(character: Character) -> bool:
-
-	if !alive:
-		return false
-
-	if !is_valid_target(character):
-		return false
-
-	return character.current_cell in get_attack_cells()
-
-
 func attack():
 
-	pass
+	if !alive:
+		return
+
+	for cell in get_attack_cells():
+
+		var character: Character = board.get_occupant(cell)
+
+		if !is_valid_target(character):
+			continue
+
+		board.add_log(name + " atacó a " + character.name + ".")
+		character.take_damage(1)
+		return
+
+
+func attack_all_targets():
+
+	if !alive:
+		return
+
+	for cell in get_attack_cells():
+
+		var character: Character = board.get_occupant(cell)
+
+		if !is_valid_target(character):
+			continue
+
+		board.add_log(name + " atacó a " + character.name + ".")
+		character.take_damage(1)
+
+
+func get_ray_attack_cells_from(
+	cell: Vector2i,
+	directions: Array[Vector2i],
+	max_distance := 2
+) -> Array[Vector2i]:
+
+	var cells: Array[Vector2i] = []
+
+	for dir: Vector2i in directions:
+
+		for distance in range(1, max_distance + 1):
+
+			var target := cell + dir * distance
+
+			if !board.is_inside_board(target):
+				break
+
+			cells.append(target)
+
+			if board.has_obstacle(target):
+				break
+
+			if board.is_occupied(target):
+				break
+
+			if board.has_enemy(target):
+				break
+
+	return cells
+
+
+func move_random():
+
+	var moves := get_possible_moves()
+
+	if moves.is_empty():
+		return
+
+	var safe_moves: Array[Vector2i] = []
+
+	for move in moves:
+		if !board.is_dangerous_for_enemies(move):
+			safe_moves.append(move)
+
+	if !safe_moves.is_empty():
+		safe_moves.shuffle()
+		move_to(safe_moves[0])
+		return
+
+	moves.shuffle()
+	move_to(moves[0])
+
+
+func move_for_attack() -> bool:
+
+	for move in get_possible_moves():
+
+		for cell in get_attack_cells_from(move):
+
+			var character: Character = board.get_occupant(cell)
+
+			if !is_valid_target(character):
+				continue
+
+			move_to(move)
+			attack()
+			return true
+
+	return false
 
 
 func take_turn():
 
-	pass
+	if !alive:
+		return
+
+	if has_target():
+		attack()
+		return
+
+	if move_for_attack():
+		return
+
+	move_random()
+
+	if has_target():
+		attack()
 
 
 func take_damage(amount: int):
@@ -190,17 +290,6 @@ func take_damage(amount: int):
 	if health <= 0:
 
 		die()
-
-
-func heal(amount: int):
-
-	if !alive:
-		return
-
-	health = min(
-		health + amount,
-		max_health
-	)
 
 
 func die():

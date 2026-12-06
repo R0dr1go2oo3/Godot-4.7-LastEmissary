@@ -35,26 +35,9 @@ func log(text: String):
 	update_hud()
 
 
-func clear():
-
-	history.clear()
-
-	update_hud()
-
-
-func get_history() -> Array[String]:
-
-	return history.duplicate()
-
-
 func disable():
 
 	enabled = false
-
-
-func enable():
-
-	enabled = true
 
 
 func update_hud():

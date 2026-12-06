@@ -5,13 +5,11 @@
 [ext_resource type="Texture2D" uid="uid://rucmtwgikfjl" path="res://sprites/emptytile.png" id="2_h2yge"]
 [ext_resource type="Script" uid="uid://0pt5inn5ol2s" path="res://scripts/boardState.gd" id="2_vivmo"]
 [ext_resource type="Texture2D" uid="uid://cq5v2mbcyu725" path="res://sprites/selectile.png" id="3_h2yge"]
-[ext_resource type="Script" uid="uid://cvvnk2ln4ql7u" path="res://scripts/groundTile.gd" id="4_1bvp3"]
 [ext_resource type="Script" uid="uid://cnlyxalqa4x60" path="res://scripts/mouseTile.gd" id="5_7mycd"]
 [ext_resource type="Texture2D" uid="uid://dyfh86awwf7gn" path="res://sprites/obstacle.png" id="5_ycdy4"]
 [ext_resource type="Script" uid="uid://coe7ghnl0jm1r" path="res://scripts/movesTile.gd" id="6_272bh"]
 [ext_resource type="PackedScene" uid="uid://bi0fdhiiwhyl" path="res://paladin.tscn" id="8_5vw27"]
 [ext_resource type="PackedScene" uid="uid://cmfu48736dsfr" path="res://ninja.tscn" id="9_kek77"]
-[ext_resource type="Script" uid="uid://byed6ryhvmukg" path="res://scripts/obstacleTile.gd" id="9_w48qg"]
 [ext_resource type="PackedScene" uid="uid://chcrqv68kpbny" path="res://sumo.tscn" id="10_4c57u"]
 [ext_resource type="PackedScene" uid="uid://bs216c40nqwg4" path="res://robot.tscn" id="11_efxa6"]
 [ext_resource type="Texture2D" uid="uid://c7ppygxym4hdh" path="res://sprites/deletedTile.png" id="12_a6jrf"]
@@ -370,7 +368,6 @@ script = ExtResource("2_vivmo")
 
 [node name="groundTile" type="TileMapLayer" parent="boardState" unique_id=980026092]
 tile_set = SubResource("TileSet_wyeb1")
-script = ExtResource("4_1bvp3")
 
 [node name="mouseTile" type="TileMapLayer" parent="boardState" unique_id=400335235]
 z_index = 8
@@ -383,7 +380,6 @@ script = ExtResource("6_272bh")
 
 [node name="obstacleTile" type="TileMapLayer" parent="boardState" unique_id=79108210]
 tile_set = SubResource("TileSet_ry7xg")
-script = ExtResource("9_w48qg")
 
 [node name="destroyedTile" type="TileMapLayer" parent="boardState" unique_id=18645895]
 tile_set = SubResource("TileSet_kc8pj")

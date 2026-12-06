@@ -198,16 +198,6 @@ func enemy_turn():
 # CONSULTAS
 # =====================================
 
-func get_enemies() -> Array[Enemy]:
-
-	return enemies
-
-
-func get_enemy_count() -> int:
-
-	return enemies.size()
-
-
 func get_enemy_at(cell: Vector2i) -> Enemy:
 
 	for enemy in enemies:
@@ -226,14 +216,6 @@ func has_enemy(cell: Vector2i) -> bool:
 # =====================================
 # GESTIÓN
 # =====================================
-
-func add_enemy(enemy: Enemy):
-
-	if enemy in enemies:
-		return
-
-	enemies.append(enemy)
-
 
 func remove_enemy(enemy: Enemy):
 
