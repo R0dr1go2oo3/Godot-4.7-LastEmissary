@@ -13,12 +13,14 @@ var health := 0
 var alive := true
 
 var board: BoardState = null
+var board_renderer: BoardRenderer = null
 var current_cell: Vector2i
 
 
-func setup_board(board_state: BoardState):
+func setup_board(board_state: BoardState, renderer: BoardRenderer):
 
 	board = board_state
+	board_renderer = renderer
 
 
 func spawn(cell: Vector2i):
@@ -33,18 +35,18 @@ func spawn(cell: Vector2i):
 
 func update_position():
 
-	if board == null:
+	if board_renderer == null:
 		return
 
-	position = board.ground_tile.map_to_local(current_cell)
+	position = board_renderer.cell_to_local(current_cell)
 
 
 func animate_to_position():
 
-	if board == null:
+	if board_renderer == null:
 		return
 
-	var target := board.ground_tile.map_to_local(current_cell)
+	var target := board_renderer.cell_to_local(current_cell)
 
 	var tween := create_tween()
 
@@ -225,67 +227,6 @@ func get_ray_attack_cells_from(
 				break
 
 	return cells
-
-
-# Prefiere movimientos fuera del alcance inmediato de los aliados.
-func move_random():
-
-	var moves := get_possible_moves()
-
-	if moves.is_empty():
-		return
-
-	var safe_moves: Array[Vector2i] = []
-
-	for move in moves:
-		if !board.is_dangerous_for_enemies(move):
-			safe_moves.append(move)
-
-	if !safe_moves.is_empty():
-		safe_moves.shuffle()
-		move_to(safe_moves[0])
-		return
-
-	moves.shuffle()
-	move_to(moves[0])
-
-
-# Busca una casilla desde la que pueda atacar en el mismo turno.
-func move_for_attack() -> bool:
-
-	for move in get_possible_moves():
-
-		for cell in get_attack_cells_from(move):
-
-			var character: Character = board.get_occupant(cell)
-
-			if !is_valid_target(character):
-				continue
-
-			move_to(move)
-			attack()
-			return true
-
-	return false
-
-
-# IA común: ataca, busca alcance y, si no puede, se mueve con cautela.
-func take_turn():
-
-	if !alive:
-		return
-
-	if has_target():
-		attack()
-		return
-
-	if move_for_attack():
-		return
-
-	move_random()
-
-	if has_target():
-		attack()
 
 
 func take_damage(amount: int):

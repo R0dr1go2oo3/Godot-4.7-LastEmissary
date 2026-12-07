@@ -2,6 +2,12 @@ extends Node
 
 class_name BoardState
 
+signal board_created
+signal obstacles_cleared
+signal obstacle_added(cell: Vector2i)
+signal obstacle_removed(cell: Vector2i)
+signal cell_destroyed(cell: Vector2i)
+
 
 const ROWS := 25
 const COLUMNS := 10
@@ -10,10 +16,6 @@ const INVALID_CELL := Vector2i(-1, -1)
 
 
 var grid: Dictionary = {}
-
-var ground_tile: TileMapLayer
-var obstacle_tile: TileMapLayer
-var destroyed_tile: TileMapLayer
 
 var destroyed_columns := 0
 
@@ -24,21 +26,6 @@ var scroll: Scroll
 var characters: Array[Character] = []
 
 var log_manager: LogManager
-
-
-# =====================================
-# SETUP
-# =====================================
-
-func setup(
-	ground_layer: TileMapLayer,
-	obstacle_layer: TileMapLayer,
-	destroyed_layer: TileMapLayer
-):
-
-	ground_tile = ground_layer
-	obstacle_tile = obstacle_layer
-	destroyed_tile = destroyed_layer
 
 
 func setup_enemy_manager(manager: EnemyManager):
@@ -68,14 +55,10 @@ func add_log(text: String):
 		log_manager.log(text)
 
 
-# Reinicia el estado lógico y dibuja las 25 × 10 casillas de terreno.
+# Reinicia el estado lógico y notifica al renderizador para dibujarlo.
 func create_board():
 
 	grid.clear()
-
-	ground_tile.clear()
-	obstacle_tile.clear()
-	destroyed_tile.clear()
 
 	destroyed_columns = 0
 
@@ -92,12 +75,7 @@ func create_board():
 				"destroyed": false
 			}
 
-			ground_tile.set_cell(
-				cell,
-				0,
-				Vector2i(randi_range(0, 31), 0),
-				0
-			)
+	board_created.emit()
 
 
 # =====================================
@@ -383,16 +361,7 @@ func destroy_column(column: int):
 		var cell := Vector2i(column, y)
 
 		grid[cell]["destroyed"] = true
-
-		ground_tile.erase_cell(cell)
-		obstacle_tile.erase_cell(cell)
-
-		destroyed_tile.set_cell(
-			cell,
-			4,
-			Vector2i.ZERO,
-			0
-		)
+		cell_destroyed.emit(cell)
 
 		if has_obstacle(cell):
 
@@ -433,18 +402,7 @@ func add_obstacle(cell: Vector2i):
 		return
 
 	grid[cell]["obstacle"] = true
-
-	var variants: Array[Vector2i] = [
-		Vector2i(0, 0),
-		Vector2i(1, 0)
-	]
-
-	obstacle_tile.set_cell(
-		cell,
-		3,
-		variants.pick_random(),
-		0
-	)
+	obstacle_added.emit(cell)
 
 
 func remove_obstacle(cell: Vector2i):
@@ -453,8 +411,7 @@ func remove_obstacle(cell: Vector2i):
 		return
 
 	grid[cell]["obstacle"] = false
-
-	obstacle_tile.erase_cell(cell)
+	obstacle_removed.emit(cell)
 
 
 func destroy_obstacle(cell: Vector2i):
@@ -485,7 +442,7 @@ func clear_obstacles():
 
 		grid[cell]["obstacle"] = false
 
-	obstacle_tile.clear()
+	obstacles_cleared.emit()
 
 
 # Coloca obstáculos al azar sin llenar por completo ninguna columna.

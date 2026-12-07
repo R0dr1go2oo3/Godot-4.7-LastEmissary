@@ -22,10 +22,3 @@ func get_attack_cells_from(
 func attack():
 
 	attack_all_targets()
-
-
-# Permanece inmóvil y dispara solo si tiene un objetivo.
-func take_turn():
-
-	if alive and has_target():
-		attack()

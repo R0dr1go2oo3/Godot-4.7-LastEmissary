@@ -7,6 +7,7 @@ const MAX_BOARD_GENERATION_ATTEMPTS := 100
 
 
 var board: BoardState
+var board_renderer: BoardRenderer
 
 var mouse_tile: TileMapLayer
 
@@ -26,6 +27,7 @@ var spawn_cells: Array[Vector2i] = [
 
 func setup(
 	board_state: BoardState,
+	renderer: BoardRenderer,
 	mouse_layer: TileMapLayer,
 	scroll_node: Scroll,
 	character_list: Array[Character],
@@ -33,6 +35,7 @@ func setup(
 ):
 
 	board = board_state
+	board_renderer = renderer
 	mouse_tile = mouse_layer
 	scroll = scroll_node
 	characters = character_list
@@ -51,7 +54,7 @@ func start_game() -> bool:
 	if !generate_valid_board():
 		return false
 
-	mouse_tile.ground_tile = board.ground_tile
+	mouse_tile.ground_tile = board_renderer.ground_tile
 
 	spawn_characters()
 
@@ -68,7 +71,7 @@ func setup_characters():
 
 	for character in characters:
 
-		character.setup_board(board)
+		character.setup_board(board, board_renderer)
 
 
 # Regenera obstáculos y apariciones hasta validar rutas para todos.
@@ -132,7 +135,7 @@ func spawn_characters():
 # Coloca el pergamino en una celda libre del rango definido por el tablero.
 func spawn_scroll() -> bool:
 
-	scroll.setup(board)
+	scroll.setup(board, board_renderer)
 
 	var cell := board.get_random_scroll_cell()
 	if !board.is_cell_free(cell):

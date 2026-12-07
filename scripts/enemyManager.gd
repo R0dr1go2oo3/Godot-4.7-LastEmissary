@@ -13,6 +13,7 @@ const BOSSES := 2
 
 
 var board: BoardState
+var board_renderer: BoardRenderer
 var enemy_container: Node2D
 
 var enemies: Array[Enemy] = []
@@ -32,6 +33,7 @@ var jefe_scene: PackedScene
 
 func setup(
 	board_state: BoardState,
+	renderer: BoardRenderer,
 	container: Node2D,
 	torreta_ortogonal: PackedScene,
 	torreta_diagonal: PackedScene,
@@ -41,6 +43,7 @@ func setup(
 ):
 
 	board = board_state
+	board_renderer = renderer
 	enemy_container = container
 
 	torreta_ortogonal_scene = torreta_ortogonal
@@ -200,7 +203,7 @@ func spawn_enemy(
 
 	enemy_container.add_child(enemy)
 
-	enemy.setup_board(board)
+	enemy.setup_board(board, board_renderer)
 	enemy.spawn(cell)
 
 	enemies.append(enemy)
@@ -227,7 +230,7 @@ func enemy_turn():
 		if !is_instance_valid(enemy):
 			continue
 
-		enemy.take_turn()
+		EnemyAI.take_turn(enemy)
 
 
 # =====================================

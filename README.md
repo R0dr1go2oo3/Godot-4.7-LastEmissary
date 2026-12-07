@@ -29,13 +29,15 @@ Abre `project.godot` con Godot 4.7 y ejecuta la escena principal `main.tscn`. La
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `boardState.gd` | Tablero, ocupación, obstáculos, celdas destruidas, rutas y casillas adyacentes. |
+| `boardState.gd` | Estado lógico del tablero, ocupación, obstáculos, celdas destruidas, rutas y consultas. |
+| `boardRenderer.gd` | Dibujo de terreno, obstáculos y columnas destruidas; conversión entre celdas y posiciones. |
 | `character.gd` | Estado, movimiento, vida y transporte del mensaje compartidos por aliados. |
 | `turnManager.gd` | Acciones por turno, disponibilidad y recarga del Robot. |
 | `gameSetup.gd` | Generación de un tablero válido y aparición de unidades y pergamino. |
 | `messageManager.gd` | Recogida y transmisión del pergamino. |
-| `enemy.gd` | Estado, movimiento, objetivo, daño y muerte comunes a enemigos. |
-| `enemyManager.gd` | Aparición, registro y turno de enemigos. |
+| `enemy.gd` | Estado, movimiento válido, objetivos, alcance y daño comunes a enemigos. |
+| `enemyAI.gd` | Política común para atacar, buscar alcance y elegir movimientos seguros. |
+| `enemyManager.gd` | Aparición, registro y ejecución de turnos enemigos. |
 | `logManager.gd` | Historial limitado de eventos y sincronización con el HUD. |
 | `hud.gd` | Turno, acciones, historial y botones. |
 | `mouseTile.gd` | Cursor y alcance de ataque bajo el puntero. |

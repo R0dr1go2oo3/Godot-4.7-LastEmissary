@@ -21,15 +21,17 @@ var has_message := false
 var protection: bool = false
 
 var board: BoardState = null
+var board_renderer: BoardRenderer = null
 var current_cell: Vector2i
 
 var selected := false
 var alive := true
 
 
-func setup_board(board_state: BoardState):
+func setup_board(board_state: BoardState, renderer: BoardRenderer):
 
 	board = board_state
+	board_renderer = renderer
 
 
 # Coloca al personaje y reinicia su estado para una partida nueva.
@@ -47,18 +49,18 @@ func spawn(cell: Vector2i):
 
 func update_position():
 
-	if board == null:
+	if board_renderer == null:
 		return
 
-	position = board.ground_tile.map_to_local(current_cell)
+	position = board_renderer.cell_to_local(current_cell)
 
 
 func animate_to_position():
 
-	if board == null:
+	if board_renderer == null:
 		return
 
-	var target := board.ground_tile.map_to_local(current_cell)
+	var target := board_renderer.cell_to_local(current_cell)
 
 	var distance := position.distance_to(target)
 

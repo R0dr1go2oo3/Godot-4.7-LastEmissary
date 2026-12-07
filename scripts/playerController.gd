@@ -5,7 +5,7 @@ class_name PlayerController
 signal state_changed
 
 var board: BoardState
-var ground_tile: TileMapLayer
+var board_renderer: BoardRenderer
 var moves_tile: TileMapLayer
 var turn_manager: TurnManager
 var message_manager: MessageManager
@@ -17,14 +17,14 @@ var selected_character: Character = null
 # Recibe los sistemas que necesita el control del jugador.
 func setup(
 	board_state: BoardState,
-	ground_layer: TileMapLayer,
+	renderer: BoardRenderer,
 	moves_layer: TileMapLayer,
 	turns: TurnManager,
 	messages: MessageManager,
 	flow: GameFlow
 ) -> void:
 	board = board_state
-	ground_tile = ground_layer
+	board_renderer = renderer
 	moves_tile = moves_layer
 	turn_manager = turns
 	message_manager = messages
@@ -40,8 +40,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			var cell: Vector2i = ground_tile.local_to_map(
-				ground_tile.to_local(ground_tile.get_global_mouse_position())
+			var cell := board_renderer.global_to_cell(
+				board_renderer.ground_tile.get_global_mouse_position()
 			)
 			handle_click(cell)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:

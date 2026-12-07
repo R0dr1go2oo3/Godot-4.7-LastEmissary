@@ -8,6 +8,7 @@ var characters: Array[Character] = []
 @onready var message_manager: MessageManager = $messageManager
 @onready var game_setup: GameSetup = $gameSetup
 @onready var enemy_manager: EnemyManager = $enemyManager
+@onready var board_renderer: BoardRenderer = $boardRenderer
 @onready var player_controller: PlayerController = $playerController
 @onready var game_flow: GameFlow = $gameFlow
 
@@ -29,7 +30,12 @@ func setup(config: GameConfig) -> void:
 	var scroll: Scroll = config.scroll
 
 	config.mouse_tile.board = board
-	board.setup(config.ground_tile, config.obstacle_tile, config.destroyed_tile)
+	board_renderer.setup(
+		board,
+		config.ground_tile,
+		config.obstacle_tile,
+		config.destroyed_tile
+	)
 
 	log_manager.setup(hud)
 	board.setup_log_manager(log_manager)
@@ -39,6 +45,7 @@ func setup(config: GameConfig) -> void:
 	message_manager.setup(board, scroll)
 	enemy_manager.setup(
 		board,
+		board_renderer,
 		config.enemy_container,
 		config.torreta_ortogonal_scene,
 		config.torreta_diagonal_scene,
@@ -51,7 +58,7 @@ func setup(config: GameConfig) -> void:
 
 	player_controller.setup(
 		board,
-		config.ground_tile,
+		board_renderer,
 		config.moves_tile,
 		turn_manager,
 		message_manager,
@@ -69,7 +76,14 @@ func setup(config: GameConfig) -> void:
 	for character in characters:
 		character.died.connect(game_flow.on_character_died)
 
-	game_setup.setup(board, config.mouse_tile, scroll, characters, enemy_manager)
+	game_setup.setup(
+		board,
+		board_renderer,
+		config.mouse_tile,
+		scroll,
+		characters,
+		enemy_manager
+	)
 
 	game_flow.state_changed.connect(update_hud)
 	player_controller.state_changed.connect(update_hud)
