@@ -30,7 +30,7 @@
 [ext_resource type="Script" uid="uid://8aw8ms54sqbt" path="res://scripts/hud.gd" id="28_xuqvo"]
 [ext_resource type="Script" uid="uid://bg5yedxqip28j" path="res://scripts/playerController.gd" id="29_player_controller"]
 [ext_resource type="Script" uid="uid://b6wpy21j0e2pe" path="res://scripts/gameFlow.gd" id="30_game_flow"]
-[ext_resource type="Script" path="res://scripts/boardRenderer.gd" id="31_board_renderer"]
+[ext_resource type="Script" uid="uid://di3o2024cv5qx" path="res://scripts/boardRenderer.gd" id="31_board_renderer"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4c57u"]
 texture = ExtResource("1_0xm2m")
@@ -358,6 +358,18 @@ sources/2 = SubResource("TileSetAtlasSource_4k2k6")
 sources/3 = SubResource("TileSetAtlasSource_0rl1p")
 sources/4 = SubResource("TileSetAtlasSource_ok6jj")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timer_panel"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.25, 0.25, 1)
+
 [node name="Main" type="Node2D" unique_id=1992131558]
 script = ExtResource("1_272bh")
 torreta_ortogonal_scene = ExtResource("18_lswn8")
@@ -420,7 +432,9 @@ script = ExtResource("29_player_controller")
 [node name="gameFlow" type="Node" parent="manager" unique_id=1061422941]
 script = ExtResource("30_game_flow")
 
-[node name="boardRenderer" type="Node" parent="manager"]
+[node name="turnClock" type="Timer" parent="manager/gameFlow" unique_id=223308534]
+
+[node name="boardRenderer" type="Node" parent="manager" unique_id=1898708677]
 script = ExtResource("31_board_renderer")
 
 [node name="turnManager" type="Node2D" parent="manager" unique_id=1386798087]
@@ -440,6 +454,26 @@ script = ExtResource("28_qsp4k")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1416114182]
 script = ExtResource("28_xuqvo")
+
+[node name="TimerPanel" type="PanelContainer" parent="HUD" unique_id=1270487264]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -172.0
+offset_top = 2.0
+offset_right = -45.0
+offset_bottom = 44.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_timer_panel")
+
+[node name="timerLabel" type="Label" parent="HUD/TimerPanel" unique_id=2053797561]
+custom_minimum_size = Vector2(60, 20)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Tiempo: --:--"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="PanelContainer" type="PanelContainer" parent="HUD" unique_id=1317195365]
 anchors_preset = 12

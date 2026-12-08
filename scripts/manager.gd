@@ -89,6 +89,7 @@ func setup(config: GameConfig) -> void:
 	player_controller.state_changed.connect(update_hud)
 	if hud != null:
 		hud.end_turn_pressed.connect(game_flow.end_turn)
+		game_flow.timer_updated.connect(hud.set_time_remaining)
 
 	if !game_setup.start_game():
 		var error_message := "No se pudo iniciar la partida. Pulsa Reiniciar para intentarlo de nuevo."
@@ -98,6 +99,7 @@ func setup(config: GameConfig) -> void:
 			hud.set_actions(error_message)
 		return
 
+	game_flow.start_player_turn_timer()
 	update_hud()
 
 

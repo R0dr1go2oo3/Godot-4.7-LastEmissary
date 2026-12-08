@@ -6,6 +6,7 @@ signal end_turn_pressed
 
 
 @onready var turn_label: Label = $PanelContainer/HBoxContainer/VBoxContainerL/turnLabel
+@onready var timer_label: Label = $TimerPanel/timerLabel
 @onready var actions_label: RichTextLabel = $PanelContainer/HBoxContainer/VBoxContainerL/actionsLabel
 @onready var log_label: RichTextLabel = $PanelContainer/HBoxContainer/VBoxContainerC/log
 @onready var end_turn_button: Button = $PanelContainer/HBoxContainer/VBoxContainerR/finTurno
@@ -15,6 +16,9 @@ func _ready() -> void:
 
 	if turn_label == null:
 		push_error("No se encontró turnLabel.")
+
+	if timer_label == null:
+		push_error("No se encontró timerLabel.")
 
 	if actions_label == null:
 		push_error("No se encontró actionsLabel.")
@@ -33,6 +37,25 @@ func set_turn(turn: int) -> void:
 		return
 
 	turn_label.text = "Turno: " + str(turn)
+
+
+# Muestra el tiempo restante o indica que el reloj está pausado.
+func set_time_remaining(seconds: int) -> void:
+	if timer_label == null:
+		return
+
+	if seconds < 0:
+		timer_label.text = "Tiempo: --:--"
+		timer_label.add_theme_color_override("font_color", Color.BLACK)
+		return
+
+	var minutes := seconds / 60
+	var remaining_seconds := seconds % 60
+	timer_label.text = "Tiempo: %02d:%02d" % [minutes, remaining_seconds]
+	timer_label.add_theme_color_override(
+		"font_color",
+		Color.RED if seconds <= 10 else Color.BLACK
+	)
 
 
 # Muestra el estado y las acciones disponibles de cada aliado.
