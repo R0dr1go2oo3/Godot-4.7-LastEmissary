@@ -6,7 +6,7 @@ Prototipo táctico por turnos creado con Godot 4.7. El jugador guía a un equipo
 
 ## Ejecutar
 
-Abre `project.godot` con Godot 4.7. El juego inicia en `main_menu.tscn`: **Partida rápida** abre `main.tscn`, **Campaña** informa que la campaña planeada aún no está disponible y **Salir** cierra el juego.
+Abre `project.godot` con Godot 4.7. El juego inicia en `main_menu.tscn`: **Partida rápida** abre `main.tscn`; **Campaña** abre el menú de tutorial y mundos; **Salir** cierra el juego. El tutorial muestra una cuadrícula 3 × 3 de niveles, todavía sin partidas conectadas. Los tres mundos aparecen bloqueados.
 
 ## Partida actual
 
@@ -40,11 +40,11 @@ Las recargas de Paladín, Ninja y Sumo avanzan con sus movimientos. La recarga d
 
 ### Enemigos
 
-La partida actual intenta generar 10 torretas ortogonales, 10 torretas diagonales, 5 guerreros ortogonales, 5 guerreros diagonales y 2 jefes. Si no quedan casillas libres, omite las apariciones restantes y lo indica en el registro.
+La partida actual intenta generar 10 torretas ortogonales, 10 torretas diagonales, 5 guerreros ortogonales, 5 guerreros diagonales y 2 generales de tropa. Si no quedan casillas libres, omite las apariciones restantes y lo indica en el registro.
 
 - **Torretas ortogonales y diagonales:** no se mueven; disparan por líneas de hasta dos casillas en su orientación y pueden alcanzar a varios aliados.
 - **Guerreros ortogonales y diagonales:** se mueven una casilla en su orientación y atacan a corta distancia.
-- **Jefe:** se mueve y ataca en ocho direcciones, con alcance de hasta dos casillas.
+- **General de tropa** (`jefe.gd` en el código): se mueve y ataca en ocho direcciones, con alcance de hasta dos casillas. Es el enemigo de la partida rápida, no el jefe final planeado para la campaña.
 - La IA ataca si ya tiene un objetivo o puede alcanzar uno en el turno. Si no, elige un movimiento aleatorio y prefiere las casillas fuera del alcance inmediato de los aliados.
 
 ## Controles
@@ -71,17 +71,17 @@ La campaña está pensada para presentar las reglas de forma gradual y aprovecha
 | 6 | Paladín, Ninja y Sumo | Combinar sus habilidades bajo más presión; al superar el nivel se desbloquea el Robot. |
 | 7 | Equipo completo | Presentar Sobrecarga y decisiones entre los cuatro estilos de juego. |
 | 8 | Equipo completo | Preparar el enfrentamiento final con enemigos y colapso del tablero combinados. |
-| 9 | Equipo completo | Nivel final centrado en el jefe. |
+| 9 | Equipo completo | Nivel final centrado en el jefe de campaña. |
 
 **Ritmo del temporizador:** con la regla actual, los niveles 1 y 2 darían 15 segundos por turno al Paladín en solitario; el tiempo aumenta a medida que se desbloquea el equipo. Conviene probar si ese margen funciona para enseñar las reglas o si los primeros escenarios necesitan una duración propia.
 
-La versión actual todavía inicia una partida aleatoria con los cuatro aliados. Aún faltan la selección de nivel, la disponibilidad progresiva de personajes, el guardado de avance y la carga de escenarios específicos. Para construir la campaña con los recursos existentes, se pueden variar el diseño o la semilla del tablero, las posiciones iniciales, la composición de enemigos, la presencia de aliados y el ritmo del colapso antes de añadir nuevos objetos o enemigos.
+La versión actual todavía inicia una partida aleatoria con los cuatro aliados. Los menús de campaña y la cuadrícula del tutorial ya están visibles, pero aún faltan conectar cada nivel a un escenario, implementar la disponibilidad progresiva de personajes y guardar el avance. Para construir la campaña con los recursos existentes, se pueden variar el diseño o la semilla del tablero, las posiciones iniciales, la composición de enemigos, la presencia de aliados y el ritmo del colapso antes de añadir nuevos objetos o enemigos.
 
 ## Organización del código
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `mainMenu.gd` | Gestiona el menú inicial, la partida rápida, el aviso de campaña y la salida. |
+| `mainMenu.gd` | Gestiona los menús principal, de campaña y tutorial, además de la partida rápida y la salida. |
 | `main.gd` | Construye la configuración inicial y conecta las escenas principales. |
 | `manager.gd` | Prepara los sistemas del juego y sincroniza los cambios con el HUD. |
 | `playerController.gd` | Procesa clics y habilidad, selección de aliados, movimiento e interacción con el pergamino. |
@@ -97,14 +97,14 @@ La versión actual todavía inicia una partida aleatoria con los cuatro aliados.
 | `enemyAI.gd` | Prioriza ataques posibles y, si no los hay, elige un movimiento seguro. |
 | `enemyManager.gd` | Genera enemigos, conserva su registro y ejecuta sus turnos. |
 | `torretaOrtogonal.gd`, `torretaDiagonal.gd` | Definen las líneas de ataque de las torretas. |
-| `guerreroOrtogonal.gd`, `guerreroDiagonal.gd`, `jefe.gd` | Definen el movimiento y el alcance de ataque de cada enemigo móvil. |
+| `guerreroOrtogonal.gd`, `guerreroDiagonal.gd`, `jefe.gd` | Definen los guerreros móviles y el general de tropa. |
 | `hud.gd`, `logManager.gd` | Presentan turno, acciones, temporizador, registro y botones. |
 | `mouseTile.gd`, `movesTile.gd` | Dibujan la casilla bajo el cursor y los movimientos disponibles. |
 | `pergamino.gd` | Controla la posición y visibilidad del objeto de misión. |
 
 ## Escenas y recursos
 
-- `main_menu.tscn` contiene el menú inicial y su fondo gris. `main.tscn` contiene el tablero, las unidades iniciales, el pergamino, los gestores, el HUD y la cámara.
+- `main_menu.tscn` contiene los menús principal, de campaña y tutorial sobre el fondo gris. `main.tscn` contiene el tablero, las unidades iniciales, el pergamino, los gestores, el HUD y la cámara.
 - Las demás escenas `.tscn` contienen instancias reutilizables de aliados, enemigos y pergamino.
 - `sprites/` contiene las texturas de terreno, obstáculos, unidades, enemigos y resaltados. Los archivos `.import` son metadatos de importación de Godot; los `.uid` identifican recursos del proyecto.
 - `.godot/` contiene caché local del editor y está excluida del control de versiones.
