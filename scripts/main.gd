@@ -1,6 +1,9 @@
 extends Node2D
 
 
+@export_enum("Partida rápida", "Tutorial - Nivel 1")
+var game_mode := GameConfig.MODE_QUICK_MATCH
+
 @onready var game_manager: GameManager = $manager
 
 @onready var board_state = $boardState
@@ -30,14 +33,17 @@ extends Node2D
 # Conecta tablero, unidades, gestores y escenas al iniciar la partida.
 func _ready():
 
-	var characters: Array[Character] = [
-		ninja,
-		paladin,
-		sumo,
-		robot
-	]
+	var characters: Array[Character]
+	if game_mode == GameConfig.MODE_TUTORIAL_LEVEL_1:
+		characters = [paladin]
+		ninja.queue_free()
+		sumo.queue_free()
+		robot.queue_free()
+	else:
+		characters = [ninja, paladin, sumo, robot]
 
 	var config := GameConfig.new()
+	config.game_mode = game_mode
 	config.board_state = board_state
 	config.ground_tile = full_tile
 	config.obstacle_tile = obstacle_tile

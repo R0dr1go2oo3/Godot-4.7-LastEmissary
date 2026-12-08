@@ -28,6 +28,7 @@ func setup(config: GameConfig) -> void:
 	var board: BoardState = config.board_state
 	characters = config.characters
 	var scroll: Scroll = config.scroll
+	var timer_enabled := config.game_mode != GameConfig.MODE_TUTORIAL_LEVEL_1
 
 	config.mouse_tile.board = board
 	board_renderer.setup(
@@ -70,7 +71,8 @@ func setup(config: GameConfig) -> void:
 		scroll,
 		turn_manager,
 		enemy_manager,
-		log_manager
+		log_manager,
+		timer_enabled
 	)
 
 	for character in characters:
@@ -82,7 +84,8 @@ func setup(config: GameConfig) -> void:
 		config.mouse_tile,
 		scroll,
 		characters,
-		enemy_manager
+		enemy_manager,
+		config.game_mode
 	)
 
 	game_flow.state_changed.connect(update_hud)
@@ -90,9 +93,10 @@ func setup(config: GameConfig) -> void:
 	if hud != null:
 		hud.end_turn_pressed.connect(game_flow.end_turn)
 		game_flow.timer_updated.connect(hud.set_time_remaining)
+		hud.set_timer_visible(timer_enabled)
 
 	if !game_setup.start_game():
-		var error_message := "No se pudo iniciar la partida. Pulsa Reiniciar para intentarlo de nuevo."
+		var error_message := "No se pudo iniciar la partida. Pulsa Menú principal para volver."
 		game_flow.finish_game(error_message, false)
 		if hud != null:
 			hud.set_turn(turn_manager.turn)

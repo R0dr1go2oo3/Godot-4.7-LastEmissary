@@ -82,6 +82,29 @@ func generate_enemies():
 	generate_boss()
 
 
+# Coloca el grupo fijo de enemigos del nivel 1 del tutorial.
+func generate_tutorial_level_1_enemies() -> bool:
+	clear_enemies()
+	spawn_capacity_exhausted = false
+
+	var placements: Array[Dictionary] = [
+		{"scene": torreta_diagonal_scene, "cell": Vector2i(5, 3)},
+		{"scene": torreta_diagonal_scene, "cell": Vector2i(5, 6)},
+		{"scene": torreta_ortogonal_scene, "cell": Vector2i(9, 3)},
+		{"scene": torreta_ortogonal_scene, "cell": Vector2i(9, 6)},
+		{"scene": guerrero_ortogonal_scene, "cell": Vector2i(13, 4)},
+		{"scene": guerrero_diagonal_scene, "cell": Vector2i(18, 5)}
+	]
+
+	for placement: Dictionary in placements:
+		var scene: PackedScene = placement["scene"]
+		var cell: Vector2i = placement["cell"]
+		if spawn_enemy(scene, cell) == null:
+			return false
+
+	return true
+
+
 func spawn_orthogonal_turrets() -> void:
 
 	for i in ORTHOGONAL_TURRETS:

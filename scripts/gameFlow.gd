@@ -20,6 +20,8 @@ var log_manager: LogManager
 var game_over := false
 var seconds_left := 0
 var player_timer_active := false
+var timer_enabled := true
+var end_turn_transition_active := false
 
 @onready var turn_clock: Timer = $turnClock
 
@@ -35,7 +37,8 @@ func setup(
 	scroll_node: Scroll,
 	turns: TurnManager,
 	enemies: EnemyManager,
-	logs: LogManager
+	logs: LogManager,
+	enable_timer: bool = true
 ) -> void:
 	board = board_state
 	characters = character_list
@@ -43,15 +46,22 @@ func setup(
 	turn_manager = turns
 	enemy_manager = enemies
 	log_manager = logs
+	timer_enabled = enable_timer
 	game_over = false
 	turn_clock.stop()
 	seconds_left = 0
 	player_timer_active = false
+	end_turn_transition_active = false
 
 
 # Inicia el tiempo del jugador según los aliados que siguen vivos.
 func start_player_turn_timer() -> void:
 	if game_over:
+		return
+	if !timer_enabled:
+		player_timer_active = false
+		turn_clock.stop()
+		timer_updated.emit(-1)
 		return
 
 	var living_characters := 0
@@ -143,22 +153,31 @@ func on_character_died(character: Character) -> void:
 
 # Resuelve el turno enemigo y avanza al siguiente turno del jugador.
 func end_turn() -> void:
-	if game_over:
+	if game_over or end_turn_transition_active:
 		return
 
+	end_turn_transition_active = true
 	player_timer_active = false
 	turn_clock.stop()
 	timer_updated.emit(-1)
 	clear_selection.emit()
 	enemy_manager.enemy_turn()
 	if game_over:
+		call_deferred("_release_end_turn_transition")
 		return
 
 	turn_manager.end_turn()
 	if game_over:
+		call_deferred("_release_end_turn_transition")
 		return
 	start_player_turn_timer()
 	state_changed.emit()
+	call_deferred("_release_end_turn_transition")
+
+
+# Libera el bloqueo después de procesar todas las entradas del mismo fotograma.
+func _release_end_turn_transition() -> void:
+	end_turn_transition_active = false
 
 
 # Finaliza la partida y actualiza el registro.

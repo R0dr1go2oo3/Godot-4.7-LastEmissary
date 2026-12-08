@@ -4,6 +4,7 @@ class_name MainMenu
 
 
 const QUICK_GAME_SCENE := "res://main.tscn"
+const TUTORIAL_LEVEL_1_SCENE := "res://tutorial_level_1.tscn"
 
 @onready var main_menu_panel: CenterContainer = $CenterContainer
 @onready var campaign_menu_panel: CenterContainer = $CampaignMenuPanel
@@ -64,6 +65,12 @@ func _on_tutorial_back_pressed() -> void:
 
 # Mantiene los botones de nivel como marcadores hasta implementar las partidas.
 func _on_tutorial_level_pressed(level_number: int) -> void:
+	if level_number == 1:
+		var error := get_tree().change_scene_to_file(TUTORIAL_LEVEL_1_SCENE)
+		if error != OK:
+			push_error("No se pudo abrir el nivel 1 del tutorial.")
+		return
+
 	level_notice_dialog.dialog_text = (
 		"El nivel %d todavía no está implementado." % level_number
 	)

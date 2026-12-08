@@ -16,6 +16,7 @@ var scroll: Scroll
 var enemy_manager: EnemyManager
 
 var characters: Array[Character] = []
+var game_mode := GameConfig.MODE_QUICK_MATCH
 
 var spawn_cells: Array[Vector2i] = [
 	Vector2i(0, 0),
@@ -31,7 +32,8 @@ func setup(
 	mouse_layer: TileMapLayer,
 	scroll_node: Scroll,
 	character_list: Array[Character],
-	enemy_manager_node: EnemyManager
+	enemy_manager_node: EnemyManager,
+	selected_game_mode: int
 ):
 
 	board = board_state
@@ -40,6 +42,7 @@ func setup(
 	scroll = scroll_node
 	characters = character_list
 	enemy_manager = enemy_manager_node
+	game_mode = selected_game_mode
 
 
 # Prepara tablero, unidades, enemigos y pergamino al iniciar.
@@ -50,6 +53,8 @@ func start_game() -> bool:
 	board.create_board()
 
 	setup_characters()
+	if game_mode == GameConfig.MODE_TUTORIAL_LEVEL_1:
+		return _start_tutorial_level_1()
 
 	if !generate_valid_board():
 		return false
@@ -64,6 +69,43 @@ func start_game() -> bool:
 	enemy_manager.generate_enemies()
 
 	board.add_log("La partida ha comenzado.")
+	return true
+
+
+# Construye el mapa fijo y la aparición aleatoria del Paladín del tutorial.
+func _start_tutorial_level_1() -> bool:
+	if characters.size() != 1 or !(characters[0] is Paladin):
+		push_error("El nivel 1 del tutorial necesita solo al Paladín.")
+		return false
+
+	var obstacle_rows: Array[Vector2i] = [
+		Vector2i(4, 0),
+		Vector2i(6, 1),
+		Vector2i(8, 2),
+		Vector2i(8, 7),
+		Vector2i(6, 8),
+		Vector2i(4, 9)
+	]
+	for row_data: Vector2i in obstacle_rows:
+		for column in range(row_data.x, BoardState.ROWS):
+			board.add_obstacle(Vector2i(column, row_data.y))
+
+	for spawn_cell in spawn_cells:
+		characters[0].current_cell = spawn_cell
+		if !board.can_reach_goal(characters[0]):
+			push_error("Una aparición del tutorial no tiene ruta hasta la meta.")
+			return false
+
+	characters[0].current_cell = spawn_cells.pick_random()
+	mouse_tile.ground_tile = board_renderer.ground_tile
+	spawn_characters()
+
+	if !enemy_manager.generate_tutorial_level_1_enemies():
+		return false
+	if !spawn_scroll():
+		return false
+
+	board.add_log("Comienza el tutorial, nivel 1.")
 	return true
 
 

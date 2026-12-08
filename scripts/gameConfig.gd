@@ -2,7 +2,11 @@ extends RefCounted
 
 class_name GameConfig
 
+const MODE_QUICK_MATCH := 0
+const MODE_TUTORIAL_LEVEL_1 := 1
+
 # Referencias de escena agrupadas para configurar la partida por nombre.
+var game_mode := MODE_QUICK_MATCH
 var board_state: BoardState
 var ground_tile: TileMapLayer
 var obstacle_tile: TileMapLayer

@@ -7,6 +7,7 @@ signal end_turn_pressed
 
 @onready var turn_label: Label = $PanelContainer/HBoxContainer/VBoxContainerL/turnLabel
 @onready var timer_label: Label = $TimerPanel/timerLabel
+@onready var timer_panel: PanelContainer = $TimerPanel
 @onready var actions_label: RichTextLabel = $PanelContainer/HBoxContainer/VBoxContainerL/actionsLabel
 @onready var log_label: RichTextLabel = $PanelContainer/HBoxContainer/VBoxContainerC/log
 @onready var end_turn_button: Button = $PanelContainer/HBoxContainer/VBoxContainerR/finTurno
@@ -19,6 +20,9 @@ func _ready() -> void:
 
 	if timer_label == null:
 		push_error("No se encontró timerLabel.")
+
+	if timer_panel == null:
+		push_error("No se encontró TimerPanel.")
 
 	if actions_label == null:
 		push_error("No se encontró actionsLabel.")
@@ -37,6 +41,12 @@ func set_turn(turn: int) -> void:
 		return
 
 	turn_label.text = "Turno: " + str(turn)
+
+
+# Muestra u oculta el reloj según el modo de juego.
+func set_timer_visible(visible: bool) -> void:
+	if timer_panel != null:
+		timer_panel.visible = visible
 
 
 # Muestra el tiempo restante o indica que el reloj está pausado.

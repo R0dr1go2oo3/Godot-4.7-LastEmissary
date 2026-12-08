@@ -33,9 +33,13 @@ func setup(
 	game_flow.selection_must_clear.connect(_on_character_removed)
 
 
-# Procesa clics y la tecla de habilidad desde un solo controlador.
+# Procesa clics, habilidad y la tecla para terminar el turno.
 func _unhandled_input(event: InputEvent) -> void:
 	if game_flow == null or game_flow.game_over:
+		return
+
+	if event.is_action_pressed("end_turn"):
+		game_flow.end_turn()
 		return
 
 	if event is InputEventMouseButton and event.pressed:

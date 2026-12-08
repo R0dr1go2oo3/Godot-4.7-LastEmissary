@@ -6,7 +6,7 @@ Prototipo táctico por turnos creado con Godot 4.7. El jugador guía a un equipo
 
 ## Ejecutar
 
-Abre `project.godot` con Godot 4.7. El juego inicia en `main_menu.tscn`: **Partida rápida** abre `main.tscn`; **Campaña** abre el menú de tutorial y mundos; **Salir** cierra el juego. El tutorial muestra una cuadrícula 3 × 3 de niveles, todavía sin partidas conectadas. Los tres mundos aparecen bloqueados.
+Abre `project.godot` con Godot 4.7. El juego inicia en `main_menu.tscn`: **Partida rápida** abre `main.tscn`; **Campaña** abre el menú de tutorial y mundos; **Salir** cierra el juego. El tutorial muestra una cuadrícula 3 × 3: el nivel 1 abre su mapa fijo con el Paladín en una de cuatro posiciones aleatorias, mientras los niveles restantes todavía no inician partidas. Los tres mundos aparecen bloqueados.
 
 ## Partida actual
 
@@ -24,7 +24,7 @@ Abre `project.godot` con Godot 4.7. El juego inicia en `main_menu.tscn`: **Parti
 - Cada aliado puede realizar una acción de movimiento por turno. El Robot dispone de tres; Sobrecarga puede elevar su límite a cuatro.
 - Las habilidades se activan por separado del contador de acciones de movimiento. Cada personaje aplica sus propias reglas de disponibilidad y recarga.
 - El jugador puede terminar el turno desde el botón del HUD. Después actúan los enemigos y comienza el siguiente turno del jugador.
-- El turno del jugador dura 15 segundos por cada aliado vivo: cuatro aliados dan 60 segundos. Si un aliado muere durante la cuenta regresiva, se restan 15 segundos. El reloj se detiene durante el turno enemigo y el turno termina automáticamente al agotarse el tiempo.
+- En los modos con reloj, el turno del jugador dura 15 segundos por cada aliado vivo: cuatro aliados dan 60 segundos. Si un aliado muere durante la cuenta regresiva, se restan 15 segundos. El reloj se detiene durante el turno enemigo y el turno termina automáticamente al agotarse el tiempo. El nivel 1 del tutorial no usa temporizador.
 - Al terminar los turnos 4, 8, 12 y sucesivos, se destruyen las dos columnas más a la izquierda. Se eliminan las unidades, los enemigos, los obstáculos y el pergamino que estuvieran allí.
 
 ### Aliados
@@ -52,10 +52,11 @@ La partida actual intenta generar 10 torretas ortogonales, 10 torretas diagonale
 - **Clic izquierdo:** seleccionar un aliado o moverlo a una casilla resaltada.
 - **Clic derecho:** recoger un pergamino cercano o usar **Mostrar** para transmitirlo.
 - **Q:** activar la habilidad del aliado seleccionado.
+- **Espacio:** terminar el turno.
 - **Fin de turno:** cerrar el turno del jugador antes de que se agote el tiempo.
 - **Menú principal:** salir de la partida actual y volver al menú.
 
-El HUD muestra el turno, las acciones y habilidades de los aliados, el registro de eventos y el temporizador en la esquina superior derecha.
+El HUD muestra el turno, las acciones y habilidades de los aliados y el registro de eventos. En los modos con reloj, el temporizador aparece en la esquina superior derecha.
 
 ## Plan de campaña: nueve niveles
 
@@ -73,16 +74,30 @@ La campaña está pensada para presentar las reglas de forma gradual y aprovecha
 | 8 | Equipo completo | Preparar el enfrentamiento final con enemigos y colapso del tablero combinados. |
 | 9 | Equipo completo | Nivel final centrado en el jefe de campaña. |
 
-**Ritmo del temporizador:** con la regla actual, los niveles 1 y 2 darían 15 segundos por turno al Paladín en solitario; el tiempo aumenta a medida que se desbloquea el equipo. Conviene probar si ese margen funciona para enseñar las reglas o si los primeros escenarios necesitan una duración propia.
+### Tutorial: nivel 1
 
-La versión actual todavía inicia una partida aleatoria con los cuatro aliados. Los menús de campaña y la cuadrícula del tutorial ya están visibles, pero aún faltan conectar cada nivel a un escenario, implementar la disponibilidad progresiva de personajes y guardar el avance. Para construir la campaña con los recursos existentes, se pueden variar el diseño o la semilla del tablero, las posiciones iniciales, la composición de enemigos, la presencia de aliados y el ritmo del colapso antes de añadir nuevos objetos o enemigos.
+El nivel usa un tablero fijo de 25 × 10. Las bandas de rocas empiezan en `x = 4` para `y = 0` y `y = 9`, en `x = 6` para `y = 1` y `y = 8`, y en `x = 8` para `y = 2` y `y = 7`; ocupan el resto de cada fila hasta `x = 24`. El Paladín aparece al azar en `(0, 0)`, `(0, 3)`, `(0, 6)` o `(0, 9)`.
+
+| Enemigo | Casillas `(x, y)` |
+| --- | --- |
+| Torreta diagonal | `(5, 3)`, `(5, 6)` |
+| Torreta ortogonal | `(9, 3)`, `(9, 6)` |
+| Guerrero ortogonal | `(13, 4)` |
+| Guerrero diagonal | `(18, 5)` |
+
+El general de tropa no aparece en este nivel. El pergamino conserva su aparición aleatoria en las columnas 10–15 para el jugador, en una casilla libre.
+
+**Ritmo del temporizador:** el nivel 1 del tutorial no tiene límite de tiempo para facilitar el aprendizaje. Si el nivel 2 mantiene la regla general, dará 15 segundos por turno al Paladín en solitario; el tiempo aumentará a medida que se desbloquee el equipo.
+
+La partida rápida sigue iniciando una partida aleatoria con los cuatro aliados. El nivel 1 del tutorial usa un mapa fijo y solo el Paladín; los demás niveles todavía no cargan escenarios. Aún faltan implementar la disponibilidad progresiva de personajes y guardar el avance. Para construir la campaña con los recursos existentes, se pueden variar el diseño o la semilla del tablero, las posiciones iniciales, la composición de enemigos, la presencia de aliados y el ritmo del colapso antes de añadir nuevos objetos o enemigos.
 
 ## Organización del código
 
 | Archivo | Responsabilidad |
 | --- | --- |
 | `mainMenu.gd` | Gestiona los menús principal, de campaña y tutorial, además de la partida rápida y la salida. |
-| `main.gd` | Construye la configuración inicial y conecta las escenas principales. |
+| `main.gd` | Construye la configuración inicial y selecciona el equipo según el modo de juego. |
+| `gameConfig.gd` | Agrupa dependencias y el modo de juego para preparar la partida. |
 | `manager.gd` | Prepara los sistemas del juego y sincroniza los cambios con el HUD. |
 | `playerController.gd` | Procesa clics y habilidad, selección de aliados, movimiento e interacción con el pergamino. |
 | `gameFlow.gd` | Controla victoria, derrota, final de turno, fase enemiga y temporizador. |
@@ -95,7 +110,7 @@ La versión actual todavía inicia una partida aleatoria con los cuatro aliados.
 | `messageManager.gd` | Gestiona la recogida y transmisión del pergamino. |
 | `enemy.gd` | Define vida, movimiento, alcance, objetivos y daño comunes de los enemigos. |
 | `enemyAI.gd` | Prioriza ataques posibles y, si no los hay, elige un movimiento seguro. |
-| `enemyManager.gd` | Genera enemigos, conserva su registro y ejecuta sus turnos. |
+| `enemyManager.gd` | Genera los enemigos aleatorios de partida rápida o las posiciones fijas del nivel 1; conserva su registro y ejecuta sus turnos. |
 | `torretaOrtogonal.gd`, `torretaDiagonal.gd` | Definen las líneas de ataque de las torretas. |
 | `guerreroOrtogonal.gd`, `guerreroDiagonal.gd`, `jefe.gd` | Definen los guerreros móviles y el general de tropa. |
 | `hud.gd`, `logManager.gd` | Presentan turno, acciones, temporizador, registro y botones. |
@@ -104,7 +119,7 @@ La versión actual todavía inicia una partida aleatoria con los cuatro aliados.
 
 ## Escenas y recursos
 
-- `main_menu.tscn` contiene los menús principal, de campaña y tutorial sobre el fondo gris. `main.tscn` contiene el tablero, las unidades iniciales, el pergamino, los gestores, el HUD y la cámara.
+- `main_menu.tscn` contiene los menús principal, de campaña y tutorial sobre el fondo gris. `main.tscn` contiene la partida rápida; `tutorial_level_1.tscn` reutiliza esa escena con la configuración fija del mapa y el equipo de un solo Paladín.
 - Las demás escenas `.tscn` contienen instancias reutilizables de aliados, enemigos y pergamino.
 - `sprites/` contiene las texturas de terreno, obstáculos, unidades, enemigos y resaltados. Los archivos `.import` son metadatos de importación de Godot; los `.uid` identifican recursos del proyecto.
 - `.godot/` contiene caché local del editor y está excluida del control de versiones.
