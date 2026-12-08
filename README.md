@@ -6,7 +6,7 @@ Prototipo táctico por turnos creado con Godot 4.7. El jugador guía a un equipo
 
 ## Ejecutar
 
-Abre `project.godot` con Godot 4.7 y ejecuta `main.tscn`. La escena principal prepara el tablero, los personajes, los enemigos, el pergamino y la interfaz.
+Abre `project.godot` con Godot 4.7. El juego inicia en `main_menu.tscn`: **Partida rápida** abre `main.tscn`, **Campaña** informa que la campaña planeada aún no está disponible y **Salir** cierra el juego.
 
 ## Partida actual
 
@@ -53,7 +53,7 @@ La partida actual intenta generar 10 torretas ortogonales, 10 torretas diagonale
 - **Clic derecho:** recoger un pergamino cercano o usar **Mostrar** para transmitirlo.
 - **Q:** activar la habilidad del aliado seleccionado.
 - **Fin de turno:** cerrar el turno del jugador antes de que se agote el tiempo.
-- **Reiniciar partida:** volver a cargar la escena actual.
+- **Menú principal:** salir de la partida actual y volver al menú.
 
 El HUD muestra el turno, las acciones y habilidades de los aliados, el registro de eventos y el temporizador en la esquina superior derecha.
 
@@ -81,6 +81,7 @@ La versión actual todavía inicia una partida aleatoria con los cuatro aliados.
 
 | Archivo | Responsabilidad |
 | --- | --- |
+| `mainMenu.gd` | Gestiona el menú inicial, la partida rápida, el aviso de campaña y la salida. |
 | `main.gd` | Construye la configuración inicial y conecta las escenas principales. |
 | `manager.gd` | Prepara los sistemas del juego y sincroniza los cambios con el HUD. |
 | `playerController.gd` | Procesa clics y habilidad, selección de aliados, movimiento e interacción con el pergamino. |
@@ -103,7 +104,7 @@ La versión actual todavía inicia una partida aleatoria con los cuatro aliados.
 
 ## Escenas y recursos
 
-- `main.tscn` contiene el tablero, las unidades iniciales, el pergamino, los gestores, el HUD y la cámara.
+- `main_menu.tscn` contiene el menú inicial y su fondo gris. `main.tscn` contiene el tablero, las unidades iniciales, el pergamino, los gestores, el HUD y la cámara.
 - Las demás escenas `.tscn` contienen instancias reutilizables de aliados, enemigos y pergamino.
 - `sprites/` contiene las texturas de terreno, obstáculos, unidades, enemigos y resaltados. Los archivos `.import` son metadatos de importación de Godot; los `.uid` identifican recursos del proyecto.
 - `.godot/` contiene caché local del editor y está excluida del control de versiones.

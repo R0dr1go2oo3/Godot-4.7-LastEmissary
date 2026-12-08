@@ -460,9 +460,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -172.0
-offset_top = 2.0
+offset_top = 1.0
 offset_right = -45.0
-offset_bottom = 44.0
+offset_bottom = 43.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_timer_panel")
@@ -515,13 +515,13 @@ theme_override_constants/separation = 80
 layout_mode = 2
 text = "Fin de turno"
 
-[node name="reiniciar" type="Button" parent="HUD/PanelContainer/HBoxContainer/VBoxContainerR" unique_id=1888813171]
+[node name="menuPrincipal" type="Button" parent="HUD/PanelContainer/HBoxContainer/VBoxContainerR" unique_id=1888813171]
 layout_mode = 2
-text = "Reiniciar partida"
+text = "Menú principal"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1145108508]
 position = Vector2(824, 400)
 zoom = Vector2(0.7, 0.7)
 
 [connection signal="pressed" from="HUD/PanelContainer/HBoxContainer/VBoxContainerR/finTurno" to="HUD" method="_on_fin_turno_pressed"]
-[connection signal="pressed" from="HUD/PanelContainer/HBoxContainer/VBoxContainerR/reiniciar" to="manager" method="_on_reiniciar_pressed"]
+[connection signal="pressed" from="HUD/PanelContainer/HBoxContainer/VBoxContainerR/menuPrincipal" to="manager" method="_on_main_menu_pressed"]

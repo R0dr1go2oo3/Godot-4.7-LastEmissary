@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Last Emissary"
-run/main_scene="uid://cvngvjaq0p52k"
+run/main_scene="res://main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

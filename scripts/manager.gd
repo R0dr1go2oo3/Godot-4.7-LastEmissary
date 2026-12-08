@@ -134,6 +134,8 @@ func update_hud() -> void:
 	hud.set_actions(text)
 
 
-# Recarga la escena para iniciar una partida nueva.
-func _on_reiniciar_pressed() -> void:
-	get_tree().reload_current_scene()
+# Vuelve al menú principal.
+func _on_main_menu_pressed() -> void:
+	var error := get_tree().change_scene_to_file("res://main_menu.tscn")
+	if error != OK:
+		push_error("No se pudo volver al menú principal.")

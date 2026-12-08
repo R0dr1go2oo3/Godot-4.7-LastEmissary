@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mainMenu.gd" id="1_main_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.24, 0.24, 0.24, 1)
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuLayout" type="VBoxContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="CenterContainer/MenuLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 38
+text = "LAST EMISSARY"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/MenuLayout"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.82, 0.82, 1)
+theme_override_font_sizes/font_size = 16
+text = "Conduce el pergamino hasta el final."
+horizontal_alignment = 1
+
+[node name="QuickGameButton" type="Button" parent="CenterContainer/MenuLayout"]
+custom_minimum_size = Vector2(340, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Partida rápida"
+
+[node name="CampaignButton" type="Button" parent="CenterContainer/MenuLayout"]
+custom_minimum_size = Vector2(340, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Campaña"
+
+[node name="ExitButton" type="Button" parent="CenterContainer/MenuLayout"]
+custom_minimum_size = Vector2(340, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Salir"
+
+[node name="CampaignDialog" type="AcceptDialog" parent="."]
+title = "Campaña"
+dialog_text = "La campaña de nueve niveles está planeada, pero todavía no está implementada."
+
+[connection signal="pressed" from="CenterContainer/MenuLayout/QuickGameButton" to="." method="_on_quick_game_pressed"]
+[connection signal="pressed" from="CenterContainer/MenuLayout/CampaignButton" to="." method="_on_campaign_pressed"]
+[connection signal="pressed" from="CenterContainer/MenuLayout/ExitButton" to="." method="_on_exit_pressed"]
